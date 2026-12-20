@@ -7,7 +7,7 @@ interface DocumentHeadOptions {
   canonical?: string;
 }
 
-const BASE_TITLE = "Cloop English";
+const BASE_TITLE = "BolStar";
 
 function setMeta(attr: "name" | "property", key: string, content: string) {
   let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
@@ -29,10 +29,6 @@ function setCanonical(href: string) {
   el.setAttribute("href", href);
 }
 
-/**
- * Manage per-route document head fields (title, description, robots, canonical).
- * Defaults fall back to the landing page's base values when not provided.
- */
 export function useDocumentHead({
   title,
   description,
@@ -40,7 +36,9 @@ export function useDocumentHead({
   canonical,
 }: DocumentHeadOptions = {}) {
   useEffect(() => {
-    const fullTitle = title ? `${title} | ${BASE_TITLE}` : `${BASE_TITLE} | AI Voice-to-Voice English Speaking Practice &amp; Fluency Coach`;
+    const fullTitle = title
+      ? `${title} | ${BASE_TITLE}`
+      : `${BASE_TITLE} | Speak English at Work in Your Own Language`;
     document.title = fullTitle;
     if (description) {
       setMeta("name", "description", description);

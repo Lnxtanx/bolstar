@@ -1,15 +1,8 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { 
-  Home, 
-  MessageCircle, 
-  BarChart3, 
-  User, 
-  LogOut,
-  Mic,
-  X
-} from "lucide-react";
+import { Home, MessageCircle, BarChart3, User, LogOut, Mic, X } from "lucide-react";
 import { logoutUser, getCurrentUser } from "@/lib/api/auth";
+import { BolStarLogo } from "@/components/BolStarLogo";
 
 interface AppSidebarProps {
   isOpen?: boolean;
@@ -22,19 +15,23 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ isOpen = false, onClose 
 
   const navItems = [
     { title: "Home", url: "/dashboard", icon: Home },
-    { title: "Practice Spoken English", url: "/assessment", icon: Mic },
-    { title: "Practice Written English", url: "/modules", icon: MessageCircle },
-    { title: "Dashboard", url: "/fluency-dashboard", icon: BarChart3 },
+    { title: "Speak & Practise", url: "/assessment", icon: Mic },
+    { title: "Work Chats", url: "/modules", icon: MessageCircle },
+    { title: "My Progress", url: "/fluency-dashboard", icon: BarChart3 },
     { title: "Profile", url: "/profile", icon: User },
   ];
 
   const renderNavLinks = (isMobile = false) => (
-    <nav className="flex-1 px-2.5 py-4 space-y-1.5 overflow-y-auto">
+    <nav className="flex-1 px-3 py-4 space-y-1.5 overflow-y-auto">
       {navItems.map((item) => {
         const isActive =
           location.pathname === item.url ||
           (item.url !== "/dashboard" && location.pathname.startsWith(item.url)) ||
-          (item.url === "/modules" && (location.pathname.startsWith("/subjects") || location.pathname.startsWith("/tutor-chat") || location.pathname.startsWith("/chapters")));
+          (item.url === "/assessment" && location.pathname.startsWith("/practice")) ||
+          (item.url === "/modules" &&
+            (location.pathname.startsWith("/subjects") ||
+              location.pathname.startsWith("/tutor-chat") ||
+              location.pathname.startsWith("/chapters")));
         const Icon = item.icon;
         return (
           <Link
@@ -45,11 +42,11 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ isOpen = false, onClose 
             }}
             className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
               isActive
-                ? "bg-[#13221b] text-white border-l-4 border-[#34d399] shadow-xs"
-                : "text-white/80 hover:bg-[#111c16] hover:text-white"
+                ? "bg-[#EBF7FF] text-[#0369A1] border-l-4 border-[#38B6FF] font-bold shadow-xs"
+                : "text-slate-600 hover:bg-slate-50 hover:text-[#0B0F19]"
             }`}
           >
-            <Icon className={`w-5 h-5 shrink-0 ${isActive ? "text-[#34d399]" : "text-white/60"}`} />
+            <Icon className={`w-5 h-5 shrink-0 ${isActive ? "text-[#0EA5E9]" : "text-slate-400"}`} />
             <span className="truncate">{item.title}</span>
           </Link>
         );
@@ -58,21 +55,21 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ isOpen = false, onClose 
   );
 
   const renderFooter = () => (
-    <div className="p-3 border-t border-[#18261e] bg-[#0c1410] shrink-0 space-y-2.5">
+    <div className="p-3.5 border-t border-slate-200 bg-[#FFFEFA] shrink-0 space-y-2.5">
       <div className="flex items-center gap-2.5 overflow-hidden px-1">
-        <div className="w-8 h-8 rounded-full bg-[#16271e] text-[#34d399] font-extrabold text-xs flex items-center justify-center shrink-0 border border-[#233d2f]">
-          {user?.name ? user.name.charAt(0).toUpperCase() : "V"}
+        <div className="w-8 h-8 rounded-full bg-[#EBF7FF] text-[#0284C7] font-extrabold text-xs flex items-center justify-center shrink-0 border border-[#BAE6FD]">
+          {user?.name ? user.name.charAt(0).toUpperCase() : "B"}
         </div>
         <div className="truncate flex-1 min-w-0">
-          <span className="block text-xs font-bold text-white truncate">{user?.name || "vivek"}</span>
-          <span className="block text-[10px] text-white/70 truncate">{user?.email || "learner@cloopapp.com"}</span>
+          <span className="block text-xs font-bold text-[#0B0F19] truncate">{user?.name || "Learner"}</span>
+          <span className="block text-[10px] text-slate-500 truncate">{user?.email || "learner@bolstar"}</span>
         </div>
       </div>
 
       <button
         type="button"
         onClick={() => logoutUser()}
-        className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-rose-400 hover:text-white bg-rose-950/30 hover:bg-rose-600/90 border border-rose-900/40 hover:border-rose-500 transition-all cursor-pointer shadow-xs active:scale-[0.98]"
+        className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:text-white bg-rose-50 hover:bg-rose-600 border border-rose-200 hover:border-rose-600 transition-all cursor-pointer active:scale-[0.98]"
         title="Log Out of your account"
       >
         <LogOut className="w-4 h-4 shrink-0" />
@@ -83,68 +80,40 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ isOpen = false, onClose 
 
   return (
     <>
-      {/* ── Desktop Permanent Sidebar (hidden on mobile) ── */}
-      <aside className="hidden md:flex w-64 bg-[#0a110e] border-r border-[#18261e] flex-col h-screen fixed left-0 top-0 z-30 shadow-lg">
-        {/* Header with Cloop logo */}
-        <div className="h-14 flex items-center justify-between px-4 border-b border-[#18261e] bg-[#070c09] shrink-0">
-          <Link to="/dashboard" className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white font-extrabold text-base shadow-sm shrink-0">
-              C.
-            </div>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-lg font-extrabold text-white tracking-tight">Cloop</span>
-              <span className="text-[10px] font-extrabold text-emerald-300 bg-emerald-950/80 border border-emerald-800/60 px-1.5 py-0.5 rounded uppercase tracking-wider">
-                English
-              </span>
-            </div>
+      <aside className="hidden md:flex w-64 bg-white border-r border-slate-200 flex-col h-screen fixed left-0 top-0 z-30 shadow-xs">
+        <div className="h-16 flex items-center justify-between px-4 border-b border-slate-200 bg-[#FFFEFA] shrink-0">
+          <Link to="/dashboard" className="flex items-center gap-2" aria-label="BolStar Home">
+            <BolStarLogo size="sm" />
           </Link>
         </div>
 
-        {/* Navigation Menu */}
         {renderNavLinks(false)}
-
-        {/* User Footer */}
         {renderFooter()}
       </aside>
 
-      {/* ── Mobile Slide-over Drawer + Backdrop (only on mobile when open) ── */}
       {isOpen && (
         <div className="fixed inset-0 z-50 md:hidden flex">
-          {/* Backdrop overlay */}
-          <div 
-            className="fixed inset-0 bg-black/75 backdrop-blur-xs transition-opacity"
+          <div
+            className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity"
             onClick={onClose}
           />
 
-          {/* Slide-out Drawer Panel */}
-          <aside className="relative w-72 max-w-[85vw] bg-[#0a110e] border-r border-[#18261e] flex flex-col h-full z-10 shadow-2xl animate-in slide-in-from-left duration-200">
-            {/* Header with Cloop logo and Close button */}
-            <div className="h-14 flex items-center justify-between px-4 border-b border-[#18261e] bg-[#070c09] shrink-0">
-              <Link to="/dashboard" onClick={onClose} className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white font-extrabold text-base shadow-sm shrink-0">
-                  C.
-                </div>
-                <div className="flex items-baseline gap-1.5">
-                  <span className="text-lg font-extrabold text-white tracking-tight">Cloop</span>
-                  <span className="text-[10px] font-extrabold text-emerald-300 bg-emerald-950/80 border border-emerald-800/60 px-1.5 py-0.5 rounded uppercase tracking-wider">
-                    English
-                  </span>
-                </div>
+          <aside className="relative w-72 max-w-[85vw] bg-white border-r border-slate-200 flex flex-col h-full z-10 shadow-2xl animate-in slide-in-from-left duration-200">
+            <div className="h-16 flex items-center justify-between px-4 border-b border-slate-200 bg-[#FFFEFA] shrink-0">
+              <Link to="/dashboard" onClick={onClose} className="flex items-center gap-2" aria-label="BolStar Home">
+                <BolStarLogo size="sm" />
               </Link>
 
               <button
                 onClick={onClose}
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-[#8ea096] hover:text-white hover:bg-[#16271e] transition cursor-pointer"
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-[#0B0F19] hover:bg-slate-100 transition cursor-pointer"
                 title="Close Menu"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Navigation Menu */}
             {renderNavLinks(true)}
-
-            {/* User Footer */}
             {renderFooter()}
           </aside>
         </div>

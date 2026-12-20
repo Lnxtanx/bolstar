@@ -101,11 +101,11 @@ export async function signupUser(userData: {
       email: userData.email,
       phone: userData.phone,
       ...(userData.guestId ? { guestId: userData.guestId } : {}),
-      study_goal: userData.study_goal || "English Fluency",
-      fluencyLevel: userData.fluencyLevel || "Intermediate",
+      study_goal: userData.study_goal || "Gig Workers Work English",
+      fluencyLevel: userData.fluencyLevel || "Elementary",
       preferred_language: userData.preferred_language || "English",
       second_language: userData.second_language || null,
-      ...(userData.course_track ? { course_track: userData.course_track } : {}),
+      course_track: userData.course_track || "gig",
       ...(userData.gig_role ? { gig_role: userData.gig_role } : {}),
       ...(userData.speech_speed ? { speech_speed: userData.speech_speed } : {}),
       subjects: ["English"], // English as sole subject
@@ -178,7 +178,7 @@ export async function resendGuestIdCode(token?: string): Promise<ResendCodeRespo
   const response = await fetchWithAuth("/signup/resend-code", {
     method: "POST",
     headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-    body: JSON.stringify({ isEnglishApp: true }),
+    body: JSON.stringify({ isEnglishApp: true, course_track: "gig" }),
   });
 
   if (!response.ok) {

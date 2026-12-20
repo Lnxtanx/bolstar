@@ -62,17 +62,17 @@ export const TrackChapters: React.FC = () => {
 
   if (loading) {
     return (
-      <DashboardLayout title="Loading Course...">
+      <DashboardLayout title="Loading Lesson...">
         <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-3">
-          <Loader2 className="w-8 h-8 animate-spin text-[#34d399]" />
-          <p className="text-sm font-semibold text-[#8ea096]">Loading moments & units...</p>
+          <Loader2 className="w-8 h-8 animate-spin text-[#38B6FF]" />
+          <p className="text-sm font-semibold text-slate-500">Loading work moments...</p>
         </div>
       </DashboardLayout>
     )
   }
 
   // ============================================================
-  // View A: Gig Worker Role Moments (gig_role_<roleKey>)
+  // View A: BolStar Gig Worker Role Moments (gig_role_<roleKey>)
   // ============================================================
   if (isGigRole && catalog) {
     const roleKey = trackKey.slice('gig_role_'.length)
@@ -85,57 +85,57 @@ export const TrackChapters: React.FC = () => {
     ]
 
     return (
-      <DashboardLayout title={role?.name || 'Gig English'}>
-        <div className="max-w-3xl mx-auto space-y-6 pb-24 text-slate-100 font-['Plus_Jakarta_Sans','Inter',system-ui,sans-serif]">
+      <DashboardLayout title={role?.name || 'Work English'}>
+        <div className="max-w-3xl mx-auto space-y-6 pb-24 text-[#0B0F19] font-['Plus_Jakarta_Sans','Inter',system-ui,sans-serif]">
           <button
             onClick={() => navigate('/assessment')}
-            className="inline-flex items-center gap-2 text-xs font-bold text-[#8ea096] hover:text-[#34d399] transition cursor-pointer"
+            className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-[#0284C7] transition cursor-pointer"
           >
-            <ArrowLeft className="w-4 h-4" /> Back to Courses
+            <ArrowLeft className="w-4 h-4" /> Back to Job Roles
           </button>
 
-          <div className="bg-[#14201a] border border-[#234332] p-6 sm:p-7 rounded-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="bg-white border border-slate-200 p-6 sm:p-7 rounded-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
             <div className="space-y-1.5">
-              <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#182c22] text-[#34d399] border border-[#234332]">
-                Gig Worker Spoken English · ~6 Min
+              <span className="text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-[#EBF7FF] text-[#0369A1] border border-[#BAE6FD]">
+                BolStar Work English · ~6 Min
               </span>
-              <h1 className="text-2xl sm:text-3xl font-black text-white">{role?.name}</h1>
-              <p className="text-xs sm:text-sm text-[#8ea096]">
+              <h1 className="text-2xl sm:text-3xl font-black text-[#0B0F19]">{role?.name}</h1>
+              <p className="text-xs sm:text-sm text-slate-600">
                 Key words: {(role?.wordsSample || []).join(', ')} · Explained in {catalog.secondLanguage || 'Hindi'}
               </p>
             </div>
             <button
               onClick={() => navigate(`/assessment/gig_role_${role.key}/auto`)}
-              className="px-6 h-11 rounded-full bg-[#34d399] hover:bg-[#2ecc8f] text-[#063321] font-extrabold text-xs flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+              className="px-6 h-11 rounded-full bg-[#38B6FF] hover:bg-[#1CA7FA] text-white font-extrabold text-xs flex items-center justify-center gap-2 shrink-0 shadow-md shadow-[#38B6FF]/25 cursor-pointer"
             >
               <Mic className="w-4 h-4" /> Start Next Lesson
             </button>
           </div>
 
           <div className="space-y-3">
-            <div className="text-xs font-black uppercase tracking-wider text-[#7f978a] px-1">
+            <div className="text-xs font-extrabold uppercase tracking-wider text-slate-500 px-1">
               Choose a Work Moment
             </div>
             {moments.map((m, idx) => (
               <div
                 key={m.key}
                 onClick={() => navigate(`/assessment/gig_role_${role.key}/${m.key}`)}
-                className="group bg-[#14201a] border border-[#1e2f25] hover:border-[#34d399]/60 rounded-2xl p-5 shadow-sm transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                className="group bg-white border border-slate-200 hover:border-[#38B6FF] rounded-2xl p-5 shadow-xs transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               >
                 <div className="flex items-start gap-4">
-                  <div className="w-9 h-9 rounded-xl bg-[#182c22] border border-[#234332] text-[#34d399] font-black text-xs flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-[#EBF7FF] border border-[#BAE6FD] text-[#0284C7] font-black text-xs flex items-center justify-center shrink-0">
                     {idx === 0 ? '★' : idx}
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-white group-hover:text-[#34d399] transition-colors">
+                    <h3 className="text-base font-extrabold text-[#0B0F19] group-hover:text-[#0284C7] transition-colors">
                       {m.title}
                     </h3>
-                    <p className="text-xs text-[#8ea096] mt-1">
+                    <p className="text-xs text-slate-500 mt-1">
                       {m.preview?.slice(0, 2).map((p) => `"${p}"`).join(' · ')}
                     </p>
                   </div>
                 </div>
-                <button className="px-5 h-9 rounded-full bg-white text-emerald-950 font-bold text-xs flex items-center justify-center gap-1.5 shrink-0 cursor-pointer">
+                <button className="px-5 h-9 rounded-full bg-[#0B0F19] group-hover:bg-[#38B6FF] text-white font-bold text-xs flex items-center justify-center gap-1.5 shrink-0 transition cursor-pointer">
                   <Play className="w-3.5 h-3.5 fill-current" /> Practice (~6m)
                 </button>
               </div>
@@ -273,12 +273,12 @@ export const TrackChapters: React.FC = () => {
     return (
       <DashboardLayout title="Track Not Found">
         <div className="text-center py-20 space-y-4">
-          <p className="text-[#8ea096] font-semibold">Track not found.</p>
+          <p className="text-slate-600 font-semibold">Lesson track not found.</p>
           <button
             onClick={() => navigate('/assessment')}
-            className="px-6 py-2.5 bg-[#34d399] text-[#063321] font-bold rounded-full text-sm cursor-pointer"
+            className="px-6 py-2.5 bg-[#38B6FF] text-white font-extrabold rounded-full text-sm cursor-pointer"
           >
-            Go to Courses
+            Go to Job Roles
           </button>
         </div>
       </DashboardLayout>

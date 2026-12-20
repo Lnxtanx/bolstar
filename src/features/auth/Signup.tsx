@@ -3,8 +3,9 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Check, ChevronLeft, Mail, RefreshCw, Search, Sparkles } from "lucide-react";
 import { resendGuestIdCode, signupUser } from "@/lib/api/auth";
 import { SECOND_LANGUAGE_OPTIONS } from "@/lib/languages";
+import { BolStarLogo } from "@/components/BolStarLogo";
 
-type QuestionType = "text" | "email" | "tel" | "single-choice" | "multi-choice";
+type QuestionType = "text" | "email" | "tel" | "single-choice";
 
 interface QuestionOption {
   label: string;
@@ -28,10 +29,25 @@ interface ChatMessage {
   type?: "error" | "warning" | "success";
 }
 
+const GIG_ROLE_OPTIONS: QuestionOption[] = [
+  { label: "🚕 Driver / Cab", value: "driver" },
+  { label: "📦 Delivery Partner", value: "delivery" },
+  { label: "📞 Telecaller / Support", value: "telecaller" },
+  { label: "🛍️ Store / Retail Staff", value: "store_staff" },
+  { label: "🛠️ Technician", value: "technician" },
+  { label: "💡 Electrician", value: "electrician" },
+  { label: "🔧 Plumber", value: "plumber" },
+  { label: "🛡️ Security Guard", value: "security_guard" },
+  { label: "🍳 Cook / Kitchen", value: "cook" },
+  { label: "🧹 House Help / Cleaning", value: "house_help" },
+  { label: "✂️ Salon / Grooming", value: "salon" },
+  { label: "🤝 Caregiver", value: "caregiver" },
+];
+
 const QUESTIONS: Question[] = [
   {
     key: "name",
-    bot: "Welcome to Cloop English! 👋\n\nWhat's your name?",
+    bot: "Welcome to BolStar! 👋\n\nWhat's your name?",
     required: true,
     type: "text",
     placeholder: "Enter your full name...",
@@ -51,36 +67,27 @@ const QUESTIONS: Question[] = [
     placeholder: "+91 98765 43210",
   },
   {
-    key: "course_track",
-    bot: "Great! 🎯\n\nWhich Cloop English course fits you best right now?",
+    key: "gig_role",
+    bot: "Great! 💼\n\nWhich type of work do you want to practise English for?",
     required: true,
     type: "single-choice",
-    options: [
-      {
-        label: "🛵 Gig Workers — Speak English at Work (6-min daily lessons in your own language)",
-        value: "gig",
-      },
-      {
-        label: "🎓 Graduates & Freshers — Interviews, Workplace & Role English (CV-tailored)",
-        value: "graduate",
-      },
-    ],
+    options: GIG_ROLE_OPTIONS,
   },
   {
     key: "fluencyLevel",
-    bot: "Got it! How comfortable are you with English today? (We adjust speaking speed to match.)",
+    bot: "How comfortable are you with English today? (We adjust tutor speed to match.)",
     required: true,
     type: "single-choice",
     options: [
-      { label: "Basic (A1–A2 · Slow & clear pace)", value: "Elementary" },
-      { label: "Intermediate (B1–B2 · Steady pace)", value: "Intermediate" },
-      { label: "Advanced (C1–C2 · Natural pace)", value: "Advanced" },
+      { label: "Basic (Slow & clear 0.8x pace)", value: "Elementary" },
+      { label: "Intermediate (Steady 0.9x pace)", value: "Intermediate" },
+      { label: "Advanced (Natural pace)", value: "Advanced" },
     ],
   },
   {
     key: "second_language",
-    bot: "One last thing! 🌍\n\nWhat is your second language? (Pick any Indian or global language you speak alongside English)",
-    required: false,
+    bot: "One last thing! 🌍\n\nWhich language should your BolStar coach use to explain words and meanings?",
+    required: true,
     type: "single-choice",
     options: SECOND_LANGUAGE_OPTIONS,
   },
@@ -102,7 +109,6 @@ export const Signup: React.FC = () => {
   const [isResendingEmail, setIsResendingEmail] = useState(false);
   const [copiedId, setCopiedId] = useState(false);
   const [submitFailed, setSubmitFailed] = useState(false);
-  const [selectedValues, setSelectedValues] = useState<string[]>([]);
   const [optionFilter, setOptionFilter] = useState("");
   const [error, setError] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -113,7 +119,6 @@ export const Signup: React.FC = () => {
   const currentQuestion = QUESTIONS[currentIndex] || null;
 
   useEffect(() => {
-    setSelectedValues([]);
     setOptionFilter("");
   }, [currentIndex]);
 
@@ -139,7 +144,7 @@ export const Signup: React.FC = () => {
       setIsTyping(false);
       addMessage({ id: nextMsgId(), sender: "bot", text: QUESTIONS[nextIndex].bot });
       inputRef.current?.focus();
-    }, 400);
+    }, 350);
   };
 
   const handleTextSubmit = (e: React.FormEvent) => {
@@ -194,78 +199,24 @@ export const Signup: React.FC = () => {
     showNextQuestion(currentIndex + 1, nextFormData);
   };
 
-  const handleToggleOption = (val: string) => {
-    if (val === "All Topics & Complete Fluency") {
-      const allValues = currentQuestion?.options?.map((o) => o.value) || [];
-      if (selectedValues.length === allValues.length) {
-        setSelectedValues([]);
-      } else {
-        setSelectedValues(allValues);
-      }
-      return;
-    }
-
-    setSelectedValues((prev) => {
-      const withoutAll = prev.filter((v) => v !== "All Topics & Complete Fluency");
-      if (prev.includes(val)) {
-        return withoutAll.filter((v) => v !== val);
-      } else {
-        const next = [...withoutAll, val];
-        const regularOptions =
-          currentQuestion?.options?.filter((o) => o.value !== "All Topics & Complete Fluency") || [];
-        if (next.length === regularOptions.length) {
-          return currentQuestion?.options?.map((o) => o.value) || next;
-        }
-        return next;
-      }
-    });
-  };
-
-  const handleMultiChoiceSubmit = (valuesToSubmit?: string[]) => {
-    const finalValues = valuesToSubmit || selectedValues;
-    if (!currentQuestion || isLoading || isTyping || finalValues.length === 0) return;
-
-    const isAll =
-      finalValues.includes("All Topics & Complete Fluency") ||
-      finalValues.length >= (currentQuestion.options?.length || 1) - 1;
-
-    const displayLabel = isAll
-      ? "🌟 All Topics (Complete English Fluency)"
-      : finalValues.filter((v) => v !== "All Topics & Complete Fluency").join(", ");
-
-    const savedValue = isAll
-      ? "All Topics & Complete Fluency"
-      : finalValues.filter((v) => v !== "All Topics & Complete Fluency").join(", ");
-
-    setError("");
-    addMessage({ id: nextMsgId(), sender: "user", text: displayLabel });
-    const nextFormData = { ...formData, [currentQuestion.key]: savedValue };
-    setFormData(nextFormData);
-    setSelectedValues([]);
-    showNextQuestion(currentIndex + 1, nextFormData);
-  };
-
   const submitSignup = async (overrideData?: Record<string, string>) => {
     const data = overrideData ?? formData;
     setIsLoading(true);
     setIsTyping(true);
     setSubmitFailed(false);
     setError("");
-    addMessage({ id: nextMsgId(), sender: "bot", text: "Setting up your Cloop English account..." });
+    addMessage({ id: nextMsgId(), sender: "bot", text: "Setting up your BolStar account..." });
 
-    const selectedCourse: "gig" | "graduate" = data.course_track === "gig" ? "gig" : "graduate";
     const payload = {
       name: data.name || "Learner",
       email: data.email || "",
       phone: data.phone || "",
-      course_track: selectedCourse,
-      study_goal:
-        selectedCourse === "gig"
-          ? "Gig Workers Work English"
-          : "Graduate Career & Interview English",
+      course_track: "gig" as const,
+      ...(data.gig_role ? { gig_role: data.gig_role } : {}),
+      study_goal: "Gig Workers Work English",
       fluencyLevel: data.fluencyLevel || "Elementary",
       preferred_language: "English",
-      second_language: data.second_language || "",
+      second_language: data.second_language || "Hindi",
     };
 
     try {
@@ -309,7 +260,6 @@ export const Signup: React.FC = () => {
     setFormData({});
     setCurrentIndex(0);
     setInputValue("");
-    setSelectedValues([]);
     setError("");
     setSubmitFailed(false);
     setHasCompleted(false);
@@ -348,30 +298,22 @@ export const Signup: React.FC = () => {
       currentQuestion.type === "tel");
 
   return (
-    <div className="fixed inset-0 bg-[#0e1612] text-slate-100 flex flex-col font-['Plus_Jakarta_Sans','Inter',system-ui,sans-serif]">
+    <div className="fixed inset-0 bolstar-surface text-[#0B0F19] flex flex-col font-['Plus_Jakarta_Sans','Inter',system-ui,sans-serif]">
       {/* Header */}
-      <header className="shrink-0 flex items-center justify-between px-4 py-3 border-b border-[#18261e] bg-[#0a110e]/90 backdrop-blur-md z-50">
+      <header className="shrink-0 flex items-center justify-between px-4 sm:px-6 py-3 border-b border-slate-200 bg-white/95 backdrop-blur-md z-50">
         <button
           onClick={() => navigate("/")}
-          className="flex items-center gap-1.5 text-[#8ea096] hover:text-white transition-colors cursor-pointer"
+          className="flex items-center gap-1.5 text-slate-600 hover:text-[#0B0F19] transition-colors cursor-pointer"
         >
           <ChevronLeft className="w-5 h-5" />
           <span className="text-sm font-semibold hidden sm:inline">Back to Home</span>
         </button>
 
-        <Link to="/" className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white font-extrabold text-base shadow-sm shrink-0">
-            C.
-          </div>
-          <div className="flex items-baseline gap-1.5">
-            <span className="font-extrabold text-white text-lg tracking-tight">Cloop</span>
-            <span className="text-[10px] font-extrabold text-emerald-300 bg-emerald-950/80 border border-emerald-800/60 px-1.5 py-0.5 rounded uppercase tracking-wider">
-              English
-            </span>
-          </div>
+        <Link to="/" aria-label="BolStar Home">
+          <BolStarLogo size="sm" />
         </Link>
 
-        <Link to="/" className="text-xs sm:text-sm font-bold text-[#34d399] hover:underline">
+        <Link to="/" className="text-xs sm:text-sm font-extrabold text-[#0284C7] hover:underline">
           Log in
         </Link>
       </header>
@@ -388,16 +330,16 @@ export const Signup: React.FC = () => {
                 className={`max-w-[90%] sm:max-w-[80%] ${
                   msg.sender === "bot"
                     ? msg.type === "error"
-                      ? "bg-red-950/60 text-red-200 border border-red-800/60 shadow-sm rounded-2xl rounded-bl-xs px-4 py-3"
-                      : "bg-[#14201a] text-slate-100 border border-[#1e2f25] shadow-sm rounded-2xl rounded-bl-xs px-4 py-3"
-                    : "bg-[#16271e] text-white border border-[#233d2f] rounded-2xl rounded-br-xs px-4 py-3 shadow-xs"
+                      ? "bg-rose-50 text-rose-800 border border-rose-200 shadow-xs rounded-2xl rounded-bl-xs px-4 py-3"
+                      : "bg-white text-[#0B0F19] border border-slate-200 shadow-xs rounded-2xl rounded-bl-xs px-4 py-3"
+                    : "bg-[#0B0F19] text-white rounded-2xl rounded-br-xs px-4 py-3 shadow-sm"
                 }`}
               >
                 <p className="text-sm sm:text-base leading-relaxed whitespace-pre-wrap">
                   {msg.text.includes("**") ? (
                     msg.text.split("**").map((part, i) =>
                       i % 2 === 1 ? (
-                        <strong key={i} className="font-bold text-[#34d399]">
+                        <strong key={i} className="font-extrabold text-[#0284C7]">
                           {part}
                         </strong>
                       ) : (
@@ -413,36 +355,36 @@ export const Signup: React.FC = () => {
           ))}
 
           {isTyping && (
-            <div className="flex items-center gap-1.5 text-[#62776d] pl-2">
-              <div className="w-2 h-2 bg-[#34d399] rounded-full animate-bounce [animation-delay:-0.3s]" />
-              <div className="w-2 h-2 bg-[#34d399] rounded-full animate-bounce [animation-delay:-0.15s]" />
-              <div className="w-2 h-2 bg-[#34d399] rounded-full animate-bounce" />
+            <div className="flex items-center gap-1.5 text-slate-400 pl-2">
+              <div className="w-2 h-2 bg-[#38B6FF] rounded-full animate-bounce [animation-delay:-0.3s]" />
+              <div className="w-2 h-2 bg-[#38B6FF] rounded-full animate-bounce [animation-delay:-0.15s]" />
+              <div className="w-2 h-2 bg-[#38B6FF] rounded-full animate-bounce" />
             </div>
           )}
 
           {hasCompleted && (
             <div className="pt-4 animate-fade-in">
-              <div className="bg-[#14201a] border border-[#1e2f25] rounded-3xl p-6 text-center shadow-xl space-y-4">
-                <div className="w-14 h-14 bg-emerald-600 rounded-2xl flex items-center justify-center mx-auto text-white shadow-sm">
+              <div className="bg-white border border-slate-200 rounded-3xl p-6 text-center shadow-xl shadow-[#38B6FF]/15 space-y-4">
+                <div className="w-14 h-14 bg-[#38B6FF] rounded-2xl flex items-center justify-center mx-auto text-white shadow-md shadow-[#38B6FF]/25">
                   <Check className="w-7 h-7 stroke-[3]" />
                 </div>
                 <div className="space-y-1">
-                  <p className="text-xs font-bold text-[#8ea096] uppercase tracking-wider">
+                  <p className="text-xs font-extrabold text-slate-500 uppercase tracking-wider">
                     Your Registered User ID
                   </p>
-                  <p className="text-3xl font-black text-[#34d399] tracking-tight break-all">
+                  <p className="text-3xl font-black text-[#0284C7] tracking-tight break-all">
                     {generatedGuestId}
                   </p>
                 </div>
                 <div>
                   <button
                     onClick={copyToClipboard}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#16271e] border border-[#233d2f] rounded-xl font-bold text-white hover:bg-[#1d3527] transition-colors text-xs cursor-pointer shadow-xs"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#EBF7FF] border border-[#BAE6FD] rounded-xl font-bold text-[#0369A1] hover:bg-[#dff2ff] transition-colors text-xs cursor-pointer shadow-xs"
                   >
                     {copiedId ? (
-                      <Check className="w-4 h-4 text-[#34d399]" />
+                      <Check className="w-4 h-4 text-[#0284C7]" />
                     ) : (
-                      <Sparkles className="w-4 h-4 text-[#34d399]" />
+                      <Sparkles className="w-4 h-4 text-[#38B6FF]" />
                     )}
                     <span>{copiedId ? "Copied!" : "Copy ID"}</span>
                   </button>
@@ -451,8 +393,8 @@ export const Signup: React.FC = () => {
                 <div
                   className={`mx-auto max-w-md rounded-xl border px-3.5 py-2.5 text-xs sm:text-sm flex flex-col items-center gap-2 ${
                     emailSent
-                      ? "bg-emerald-950/60 border-emerald-700/60 text-emerald-200"
-                      : "bg-amber-950/50 border-amber-700/60 text-amber-200"
+                      ? "bg-[#EBF7FF] border-[#BAE6FD] text-[#0369A1]"
+                      : "bg-amber-50 border-amber-200 text-amber-800"
                   }`}
                 >
                   <span className="inline-flex items-center gap-1.5 font-medium">
@@ -464,7 +406,7 @@ export const Signup: React.FC = () => {
                       type="button"
                       onClick={handleResendEmail}
                       disabled={isResendingEmail}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#34d399] underline hover:no-underline disabled:opacity-50 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0284C7] underline hover:no-underline disabled:opacity-50 cursor-pointer"
                     >
                       <RefreshCw className={`w-3 h-3 ${isResendingEmail ? "animate-spin" : ""}`} />
                       <span>{isResendingEmail ? "Sending..." : "Resend Guest ID email"}</span>
@@ -472,13 +414,13 @@ export const Signup: React.FC = () => {
                   )}
                 </div>
 
-                <p className="text-xs text-[#8ea096] max-w-sm mx-auto">
+                <p className="text-xs text-slate-500 max-w-sm mx-auto">
                   Sign in anytime with your Guest ID, email, or phone number.
                 </p>
                 <div className="pt-2">
                   <button
                     onClick={() => navigate("/dashboard")}
-                    className="w-full py-3.5 bg-[#34d399] hover:bg-[#2ecc8f] text-[#063321] rounded-xl font-extrabold text-sm shadow-md flex items-center justify-center gap-2 transition active:scale-95 cursor-pointer"
+                    className="w-full py-3.5 bg-[#0B0F19] hover:bg-slate-800 text-white rounded-2xl font-extrabold text-sm shadow-md flex items-center justify-center gap-2 transition active:scale-[0.98] cursor-pointer"
                   >
                     <span>Start Practicing Now</span>
                     <ArrowRight className="w-4 h-4" />
@@ -494,13 +436,13 @@ export const Signup: React.FC = () => {
 
       {/* Input Options */}
       {!hasCompleted && currentQuestion && (
-        <div className="shrink-0 border-t border-[#18261e] bg-[#0a110e]">
+        <div className="shrink-0 border-t border-slate-200 bg-white">
           <div className="max-w-2xl mx-auto px-4 py-4">
             {error && (
-              <div className="mb-3 rounded-xl border border-red-800/60 bg-red-950/60 px-3.5 py-2.5 text-xs sm:text-sm text-red-200 flex flex-wrap items-center justify-between gap-2">
+              <div className="mb-3 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs sm:text-sm text-rose-700 flex flex-wrap items-center justify-between gap-2">
                 <span>{error}</span>
                 {submitFailed && (
-                  <div className="flex items-center gap-3 font-bold text-[#34d399]">
+                  <div className="flex items-center gap-3 font-bold text-[#0284C7]">
                     <button
                       type="button"
                       onClick={() => submitSignup()}
@@ -551,7 +493,7 @@ export const Signup: React.FC = () => {
                     if (error) setError("");
                   }}
                   placeholder={currentQuestion.placeholder || "Type your answer..."}
-                  className="flex-1 h-12 rounded-xl border border-[#1e2f25] bg-[#101914] px-4 text-white placeholder-[#62776d] focus:outline-none focus:border-[#34d399] focus:bg-[#121c17] text-sm font-medium transition"
+                  className="flex-1 h-12 rounded-2xl border border-slate-200 bg-[#FFFEFA] px-4 text-[#0B0F19] placeholder-slate-400 focus:outline-none focus:border-[#38B6FF] focus:bg-white text-sm font-medium transition"
                   disabled={isLoading || isTyping}
                   autoFocus
                 />
@@ -559,7 +501,7 @@ export const Signup: React.FC = () => {
                   type="submit"
                   aria-label="Send"
                   disabled={isLoading || isTyping || !inputValue.trim()}
-                  className="h-12 w-12 rounded-xl bg-[#34d399] hover:bg-[#2ecc8f] disabled:opacity-30 text-[#063321] flex items-center justify-center shrink-0 shadow-sm transition active:scale-95 cursor-pointer"
+                  className="h-12 w-12 rounded-2xl bg-[#38B6FF] hover:bg-[#1CA7FA] disabled:opacity-35 text-white flex items-center justify-center shrink-0 shadow-sm transition active:scale-95 cursor-pointer"
                 >
                   <ArrowRight className="w-5 h-5" />
                 </button>
@@ -569,14 +511,14 @@ export const Signup: React.FC = () => {
             {currentQuestion.type === "single-choice" && currentQuestion.key === "second_language" ? (
               <div className="space-y-3">
                 <div className="relative max-w-sm mx-auto">
-                  <Search className="w-3.5 h-3.5 text-[#62776d] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={optionFilter}
                     onChange={(e) => setOptionFilter(e.target.value)}
                     placeholder="Filter Indian or other languages..."
                     aria-label="Filter languages"
-                    className="w-full h-9 rounded-full border border-[#1e2f25] bg-[#101914] pl-9 pr-3 text-xs text-white placeholder-[#62776d] focus:outline-none focus:border-[#34d399]"
+                    className="w-full h-9 rounded-full border border-slate-200 bg-[#FFFEFA] pl-9 pr-3 text-xs text-[#0B0F19] placeholder-slate-400 focus:outline-none focus:border-[#38B6FF]"
                   />
                 </div>
                 <div className="max-h-[38vh] overflow-y-auto space-y-3 pr-1">
@@ -592,7 +534,7 @@ export const Signup: React.FC = () => {
                     if (groupOptions.length === 0) return null;
                     return (
                       <div key={groupKey} className="space-y-1.5">
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#8ea096] text-center">
+                        <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 text-center">
                           {groupKey === "indian" ? "Indian Languages" : "Other Global Languages"}
                         </p>
                         <div className="flex flex-wrap gap-2 justify-center">
@@ -601,7 +543,7 @@ export const Signup: React.FC = () => {
                               key={opt.value}
                               type="button"
                               onClick={() => handleOptionSelect(opt)}
-                              className="px-3.5 py-2 rounded-full text-xs font-bold bg-[#14201a] border border-[#1e2f25] text-slate-200 hover:border-[#34d399] hover:text-[#34d399] hover:bg-[#16271e] transition-all shadow-xs cursor-pointer"
+                              className="px-3.5 py-2 rounded-full text-xs font-bold bg-[#FFFEFA] border border-slate-200 text-[#0B0F19] hover:border-[#38B6FF] hover:text-[#0284C7] hover:bg-[#EBF7FF] transition-all shadow-xs cursor-pointer"
                               disabled={isLoading || isTyping}
                             >
                               {opt.label}
@@ -613,96 +555,22 @@ export const Signup: React.FC = () => {
                   })}
                 </div>
               </div>
-            ) : currentQuestion.type === "single-choice" && (
-              <div className="flex flex-wrap gap-2 justify-center max-h-[40vh] overflow-y-auto">
-                {currentQuestion.options?.map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => handleOptionSelect(opt)}
-                    className="px-4 py-2.5 rounded-full text-xs font-bold bg-[#14201a] border border-[#1e2f25] text-slate-200 hover:border-[#34d399] hover:text-[#34d399] hover:bg-[#16271e] transition-all shadow-xs cursor-pointer"
-                    disabled={isLoading || isTyping}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {currentQuestion.type === "multi-choice" && (
-              <div className="space-y-3">
-                <div className="flex items-center justify-between px-1">
-                  <span className="text-xs font-semibold text-[#8ea096]">
-                    Select one or multiple goals:
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const allValues = currentQuestion.options?.map((o) => o.value) || [];
-                      if (selectedValues.length === allValues.length) {
-                        setSelectedValues([]);
-                      } else {
-                        setSelectedValues(allValues);
-                      }
-                    }}
-                    className="text-xs font-bold text-[#34d399] hover:text-[#6ee7b7] transition cursor-pointer"
-                  >
-                    {selectedValues.length === (currentQuestion.options?.length || 0)
-                      ? "Deselect All"
-                      : "Select All"}
-                  </button>
+            ) : (
+              currentQuestion.type === "single-choice" && (
+                <div className="flex flex-wrap gap-2 justify-center max-h-[40vh] overflow-y-auto">
+                  {currentQuestion.options?.map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => handleOptionSelect(opt)}
+                      className="px-4 py-2.5 rounded-full text-xs font-bold bg-[#FFFEFA] border border-slate-200 text-[#0B0F19] hover:border-[#38B6FF] hover:text-[#0284C7] hover:bg-[#EBF7FF] transition-all shadow-xs cursor-pointer"
+                      disabled={isLoading || isTyping}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
                 </div>
-
-                <div className="flex flex-wrap gap-2 justify-center max-h-[35vh] overflow-y-auto">
-                  {currentQuestion.options?.map((opt) => {
-                    const isSelected = selectedValues.includes(opt.value);
-                    const isAllPill = opt.value === "All Topics & Complete Fluency";
-
-                    return (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        onClick={() => handleToggleOption(opt.value)}
-                        className={`px-4 py-2.5 rounded-full text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer ${
-                          isSelected
-                            ? "bg-[#173824] border-2 border-[#34d399] text-white shadow-sm"
-                            : isAllPill
-                            ? "bg-[#14201a] border border-amber-400/50 text-amber-300 hover:border-amber-400 hover:bg-[#1a2b22]"
-                            : "bg-[#14201a] border border-[#1e2f25] text-slate-200 hover:border-[#34d399] hover:text-[#34d399] hover:bg-[#16271e]"
-                        }`}
-                        disabled={isLoading || isTyping}
-                      >
-                        {isSelected && (
-                          <span className="w-4 h-4 rounded-full bg-[#34d399] text-[#063321] text-[10px] font-black flex items-center justify-center">
-                            ✓
-                          </span>
-                        )}
-                        <span>{opt.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Continue Button */}
-                <div className="flex justify-center pt-1">
-                  <button
-                    type="button"
-                    onClick={() => handleMultiChoiceSubmit()}
-                    disabled={selectedValues.length === 0 || isLoading || isTyping}
-                    className="px-6 py-2.5 rounded-xl bg-[#34d399] hover:bg-[#2ecc8f] disabled:opacity-30 disabled:cursor-not-allowed text-[#063321] font-extrabold text-xs flex items-center gap-2 shadow-md transition cursor-pointer"
-                  >
-                    <span>
-                      {selectedValues.length > 0
-                        ? `Continue with (${
-                            selectedValues.filter((v) => v !== "All Topics & Complete Fluency").length ||
-                            selectedValues.length
-                          } selected)`
-                        : "Select at least 1 goal"}
-                    </span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
+              )
             )}
 
             {/* Progress indicator */}
@@ -712,10 +580,10 @@ export const Signup: React.FC = () => {
                   key={idx}
                   className={`h-1.5 rounded-full transition-all ${
                     idx === currentIndex
-                      ? "w-6 bg-[#34d399]"
+                      ? "w-6 bg-[#38B6FF]"
                       : idx < currentIndex
-                      ? "w-1.5 bg-emerald-700"
-                      : "w-1.5 bg-[#1e2f25]"
+                      ? "w-2 bg-[#7DD3FC]"
+                      : "w-1.5 bg-slate-200"
                   }`}
                 />
               ))}

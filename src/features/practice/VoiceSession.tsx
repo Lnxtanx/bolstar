@@ -74,10 +74,10 @@ const WaveformVisualizer: React.FC<WaveformVisualizerProps> = ({
           }}
           className={`w-1 rounded-full transition-all duration-75 ${
             isAiSpeaking
-              ? 'bg-gradient-to-t from-emerald-500 to-teal-200 shadow-xs shadow-emerald-400'
+              ? 'bg-gradient-to-t from-[#38B6FF] to-sky-300 shadow-xs shadow-[#38B6FF]/50'
               : isUserSpeaking
-              ? 'bg-gradient-to-t from-[#34d399] to-emerald-300 shadow-xs shadow-[#34d399]'
-              : 'bg-[#1e2f25]'
+              ? 'bg-gradient-to-t from-[#0B0F19] to-slate-500 shadow-xs'
+              : 'bg-slate-300'
           }`}
           style={{
             height: '5px',
@@ -219,52 +219,43 @@ export const VoiceSessionView: React.FC = () => {
   }, [session, voice, trackKey, chapterKey, navigate])
 
   return (
-    <DashboardLayout 
-      title={track?.name || 'Voice Practice'} 
+    <DashboardLayout
+      title={track?.name || 'BolStar Voice Practice'}
       hideBottomNav={true}
-      mainClassName="flex-1 p-2 sm:p-4 md:p-6 flex flex-col justify-between overflow-x-hidden overflow-y-auto bg-[#0e1612]"
+      mainClassName="flex-1 p-2 sm:p-4 md:p-6 flex flex-col justify-between overflow-x-hidden overflow-y-auto bg-[#FFFEFA]"
     >
       <div className="flex-1 flex flex-col justify-between max-w-2xl mx-auto w-full relative z-10 min-h-[calc(100dvh-4.5rem)] sm:min-h-[calc(100dvh-5rem)]">
-        
-        {/* Glow backdrop behind visualizer */}
         <div
           className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] sm:w-[500px] h-[320px] sm:h-[500px] rounded-full blur-3xl pointer-events-none transition-all duration-700 ${
             voice.isAiSpeaking
-              ? 'bg-emerald-500/15 scale-125'
+              ? 'bg-[#38B6FF]/20 scale-125'
               : voice.isUserSpeaking
-              ? 'bg-[#34d399]/20 scale-125'
-              : 'bg-emerald-950/20 scale-100'
+              ? 'bg-[#0284C7]/15 scale-125'
+              : 'bg-[#38B6FF]/10 scale-100'
           }`}
         />
 
-        {/* Top Minimal Bar */}
         <div className="max-w-3xl mx-auto w-full flex items-center justify-between z-10 shrink-0">
           <button
             onClick={() => navigate(`/assessment/${trackKey || ''}`)}
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#14201a] hover:bg-[#18261f] border border-[#1e2f25] flex items-center justify-center text-[#8ea096] hover:text-white transition cursor-pointer"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white hover:bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-600 hover:text-[#0B0F19] transition cursor-pointer shadow-xs"
             title="Leave Session"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
 
           <div className="text-center px-2 min-w-0">
-            <h2 className="text-xs sm:text-base font-bold text-white tracking-tight truncate capitalize">
+            <h2 className="text-xs sm:text-base font-extrabold text-[#0B0F19] tracking-tight truncate capitalize">
               {sessionTitle}
             </h2>
-            {(trackKey === 'interview_prep' || isGradSession) && resumeInfo && (
-              <p className="text-[10px] text-[#34d399] font-bold truncate flex items-center justify-center gap-1 mt-0.5">
-                <Briefcase className="w-3 h-3 inline-block" />
-                <span>Tailored to: {resumeInfo.targetRole || resumeInfo.data?.primary_role || 'Your CV'}</span>
-              </p>
-            )}
           </div>
 
           <button
             onClick={() => setShowSubtitles((prev) => !prev)}
-            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full border flex items-center justify-center transition cursor-pointer ${
+            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full border flex items-center justify-center transition cursor-pointer shadow-xs ${
               showSubtitles
-                ? 'bg-[#16271e] border-[#34d399] text-[#34d399] shadow-xs'
-                : 'bg-[#14201a] border-[#1e2f25] text-[#8ea096] hover:text-white'
+                ? 'bg-[#EBF7FF] border-[#38B6FF] text-[#0284C7]'
+                : 'bg-white border-slate-200 text-slate-500 hover:text-[#0B0F19]'
             }`}
             title="Toggle Subtitles"
           >
@@ -272,43 +263,36 @@ export const VoiceSessionView: React.FC = () => {
           </button>
         </div>
 
-        {/* Center: Dynamic Animated Waveform Visualizer & Status */}
         <div className="flex-1 flex flex-col items-center justify-center space-y-3 sm:space-y-5 z-10 py-2 sm:py-4 min-h-0">
-          
-          {/* Main Visualizer Stage */}
           <div className="relative flex items-center justify-center w-40 h-40 sm:w-52 sm:h-52 shrink-0">
-            
-            {/* Ambient pulsating rings */}
             <div
               className={`absolute rounded-full transition-all duration-500 pointer-events-none ${
                 voice.isAiSpeaking
-                  ? 'w-36 h-36 sm:w-48 sm:h-48 bg-emerald-500/20 animate-ping'
+                  ? 'w-36 h-36 sm:w-48 sm:h-48 bg-[#38B6FF]/20 animate-ping'
                   : voice.isUserSpeaking
-                  ? 'w-36 h-36 sm:w-48 sm:h-48 bg-[#34d399]/25 animate-ping'
-                  : 'w-32 h-32 sm:w-40 sm:h-40 bg-white/5'
+                  ? 'w-36 h-36 sm:w-48 sm:h-48 bg-[#0B0F19]/10 animate-ping'
+                  : 'w-32 h-32 sm:w-40 sm:h-40 bg-[#38B6FF]/10'
               }`}
             />
 
-            {/* Glowing Core Sphere */}
             <div
-              className={`w-24 h-24 sm:w-32 sm:h-32 rounded-full flex flex-col items-center justify-center shadow-2xl transition-all duration-300 z-10 ${
+              className={`w-24 h-24 sm:w-32 sm:h-32 rounded-full flex flex-col items-center justify-center shadow-xl transition-all duration-300 z-10 ${
                 voice.isAiSpeaking
-                  ? 'bg-gradient-to-tr from-emerald-600 via-teal-500 to-emerald-400 shadow-emerald-500/50 scale-105'
+                  ? 'bg-gradient-to-tr from-[#0284C7] via-[#38B6FF] to-sky-400 shadow-[#38B6FF]/40 scale-105'
                   : voice.isUserSpeaking
-                  ? 'bg-gradient-to-tr from-[#34d399] via-emerald-400 to-teal-300 shadow-[#34d399]/50 scale-105'
-                  : 'bg-[#14201a] border border-[#233d2f] shadow-black/80'
+                  ? 'bg-[#0B0F19] shadow-slate-900/25 scale-105'
+                  : 'bg-white border-2 border-slate-200 shadow-md'
               }`}
             >
               {isInitializing || voice.connectionStatus === 'connecting' ? (
-                <Loader2 className="w-6 h-6 sm:w-8 sm:h-8 text-white animate-spin" />
+                <Loader2 className="w-6 h-6 sm:w-8 sm:h-8 text-[#38B6FF] animate-spin" />
               ) : voice.isAiSpeaking ? (
                 <Volume2 className="w-6 h-6 sm:w-8 sm:h-8 text-white animate-pulse" />
               ) : (
-                <Mic className={`w-6 h-6 sm:w-8 sm:h-8 ${voice.isUserSpeaking ? 'text-[#063321]' : 'text-zinc-400'}`} />
+                <Mic className={`w-6 h-6 sm:w-8 sm:h-8 ${voice.isUserSpeaking ? 'text-[#38B6FF]' : 'text-slate-500'}`} />
               )}
             </div>
 
-            {/* 16 Animated Waveform Bars (Zero-render DOM animation) */}
             <WaveformVisualizer
               isAiSpeaking={voice.isAiSpeaking}
               isUserSpeaking={voice.isUserSpeaking}
@@ -316,74 +300,66 @@ export const VoiceSessionView: React.FC = () => {
             />
           </div>
 
-          {/* Clean Status Pill */}
           <div className="text-center shrink-0">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#14201a] border border-[#1e2f25] text-xs font-bold tracking-wide">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-extrabold tracking-wide shadow-xs">
               <span
                 className={`w-2 h-2 rounded-full ${
                   voice.isAiSpeaking
-                    ? 'bg-emerald-400 animate-pulse'
+                    ? 'bg-[#38B6FF] animate-pulse'
                     : voice.isUserSpeaking
-                    ? 'bg-[#34d399] animate-pulse'
-                    : 'bg-[#62776d]'
+                    ? 'bg-[#0B0F19] animate-pulse'
+                    : 'bg-slate-400'
                 }`}
               />
-              <span className="text-slate-200">
+              <span className="text-[#0B0F19]">
                 {isInitializing || voice.connectionStatus === 'connecting'
-                  ? 'Connecting to Cloop...'
+                  ? 'Connecting to BolStar...'
                   : voice.sessionCompleted || voice.isDrainingAudio
-                  ? 'Cloop is wrapping up practice...'
+                  ? 'BolStar is wrapping up practice...'
                   : voice.isAiSpeaking
-                  ? 'Cloop is speaking...'
+                  ? 'BolStar is speaking...'
                   : voice.isUserSpeaking
                   ? 'Listening to you...'
-                  : 'Cloop is listening'}
+                  : 'BolStar is listening'}
               </span>
             </div>
           </div>
 
-          {/* Two-Box Live Transcript: AI (left) + User (right) */}
           {showSubtitles && (
             <div className="w-full max-w-2xl grid grid-cols-2 gap-2.5 shrink-0">
-              {/* AI Transcript Box (Left) */}
-              <div className="min-h-[64px] max-h-32 sm:max-h-36 overflow-y-auto bg-[#14201a]/95 border border-[#1e2f25] rounded-2xl px-4 py-3 shadow-md">
+              <div className="min-h-[64px] max-h-32 sm:max-h-36 overflow-y-auto bg-white border border-[#BAE6FD] rounded-2xl px-4 py-3 shadow-xs">
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <span className={`w-2 h-2 rounded-full shrink-0 ${voice.isAiSpeaking ? 'bg-emerald-400 animate-pulse' : 'bg-[#3a5546]'}`} />
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-500">Cloop</span>
+                  <span className={`w-2 h-2 rounded-full shrink-0 ${voice.isAiSpeaking ? 'bg-[#38B6FF] animate-pulse' : 'bg-slate-300'}`} />
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#0284C7]">BolStar</span>
                 </div>
-                <p className="text-xs sm:text-sm font-semibold text-emerald-300 leading-snug break-words">
+                <p className="text-xs sm:text-sm font-semibold text-[#0B0F19] leading-snug break-words">
                   {voice.aiTranscript || 'Preparing your practice...'}
                 </p>
               </div>
 
-              {/* User Transcript Box (Right) */}
-              <div className="min-h-[64px] max-h-32 sm:max-h-36 overflow-y-auto bg-[#181f1b]/95 border border-[#252f2a] rounded-2xl px-4 py-3 shadow-md">
+              <div className="min-h-[64px] max-h-32 sm:max-h-36 overflow-y-auto bg-white border border-slate-200 rounded-2xl px-4 py-3 shadow-xs">
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <span className={`w-2 h-2 rounded-full shrink-0 ${voice.isUserSpeaking ? 'bg-blue-400 animate-pulse' : 'bg-[#3a4550]'}`} />
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-blue-400">You</span>
+                  <span className={`w-2 h-2 rounded-full shrink-0 ${voice.isUserSpeaking ? 'bg-[#0B0F19] animate-pulse' : 'bg-slate-300'}`} />
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-600">You</span>
                 </div>
-                <p className="text-xs sm:text-sm font-semibold text-slate-300 leading-snug break-words">
+                <p className="text-xs sm:text-sm font-semibold text-slate-700 leading-snug break-words">
                   {voice.userTranscript || 'Start speaking...'}
                 </p>
               </div>
             </div>
           )}
-
         </div>
 
-        {/* Bottom Control Bar - ALWAYS PINNED & FULLY VISIBLE */}
-        <div className="max-w-md mx-auto w-full flex items-center justify-center gap-4 z-30 shrink-0 sticky bottom-0 pt-2 pb-3 bg-gradient-to-t from-[#0e1612] via-[#0e1612]/95 to-transparent">
-          {/* End Call / Finish */}
+        <div className="max-w-md mx-auto w-full flex items-center justify-center gap-4 z-30 shrink-0 sticky bottom-0 pt-2 pb-3 bg-gradient-to-t from-[#FFFEFA] via-[#FFFEFA]/95 to-transparent">
           <button
             type="button"
             onClick={handleEndCall}
-            className="px-8 h-12 bg-red-600 hover:bg-red-700 active:scale-95 text-white font-extrabold text-xs rounded-full flex items-center justify-center gap-2 shadow-xl shadow-red-950/40 transition-all cursor-pointer select-none"
+            className="px-8 h-12 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-extrabold text-xs rounded-full flex items-center justify-center gap-2 shadow-lg shadow-rose-600/20 transition-all cursor-pointer select-none"
           >
             <PhoneOff className="w-4 h-4" />
             <span>Finish Practice</span>
           </button>
         </div>
-
       </div>
     </DashboardLayout>
   )

@@ -47,16 +47,16 @@ function ToughWordTooltip({ word, cleanWord }: { word: string; cleanWord: string
 
   return (
     <span
-      className="relative inline-block border-b border-dotted border-[#34d399] cursor-help text-[#34d399] bg-[#16271e] px-1 rounded font-medium"
+      className="relative inline-block border-b border-dotted border-[#38B6FF] cursor-help text-[#0284C7] bg-[#EBF7FF] px-1 rounded font-semibold"
       onMouseEnter={() => setShow(true)}
       onMouseLeave={() => setShow(false)}
     >
       {word}
       {show && (
-        <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-50 w-48 p-2 text-[11px] leading-snug font-normal text-white bg-[#14201a] border border-[#1e2f25] rounded-lg shadow-xl pointer-events-none transition-opacity duration-150">
-          <strong className="block text-[#34d399] font-bold capitalize mb-0.5">{cleanWord}</strong>
+        <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-50 w-48 p-2.5 text-[11px] leading-snug font-normal text-white bg-[#0B0F19] border border-slate-700 rounded-xl shadow-xl pointer-events-none transition-opacity duration-150">
+          <strong className="block text-[#38B6FF] font-bold capitalize mb-0.5">{cleanWord}</strong>
           {definition}
-          <span className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-[#14201a]" />
+          <span className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-[#0B0F19]" />
         </span>
       )}
     </span>
@@ -84,7 +84,7 @@ export const FormattedMessage: React.FC<FormattedMessageProps> = ({ content }) =
     return codeParts.map((part, i) => {
       if (part.startsWith("`") && part.endsWith("`")) {
         return (
-          <code key={i} className="px-1.5 py-0.5 bg-[#16271e] text-[#34d399] font-mono text-xs rounded border border-[#233d2f]">
+          <code key={i} className="px-1.5 py-0.5 bg-[#EBF7FF] text-[#0369A1] font-mono text-xs rounded border border-[#BAE6FD]">
             {part.slice(1, -1)}
           </code>
         );
@@ -144,7 +144,7 @@ export const FormattedMessage: React.FC<FormattedMessageProps> = ({ content }) =
         }
 
         if (trimmed === "---" || trimmed === "***") {
-          return <hr key={lineIdx} className="my-3 border-[#1e2f25]" />;
+          return <hr key={lineIdx} className="my-3 border-slate-200" />;
         }
 
         if (trimmed.startsWith("### ")) {
@@ -173,7 +173,7 @@ export const FormattedMessage: React.FC<FormattedMessageProps> = ({ content }) =
           const bulletContent = trimmed.replace(/^[-*]\s+/, "");
           return (
             <div key={lineIdx} className="flex items-start gap-2 ml-2 my-0.5">
-              <span className="text-[#34d399] font-bold mt-1">•</span>
+              <span className="text-[#38B6FF] font-bold mt-1">•</span>
               <div className="flex-1 text-slate-100">{parseInline(bulletContent)}</div>
             </div>
           );
