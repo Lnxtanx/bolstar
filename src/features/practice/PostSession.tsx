@@ -21,6 +21,7 @@ import {
 } from '@/lib/api/voice-sessions'
 import { getTrack } from '@/lib/course-catalog'
 import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 
 export const PostSession: React.FC = () => {
   const { trackKey, chapterKey, sessionId } = useParams<{
@@ -29,16 +30,17 @@ export const PostSession: React.FC = () => {
     sessionId: string
   }>()
   const navigate = useNavigate()
+  const { t } = useTranslation()
 
   const track = getTrack(trackKey || '')
   const isGig = (trackKey || '').startsWith('gig')
   const isGrad = (trackKey || '').startsWith('grad')
   const backPath = isGig || isGrad ? `/assessment/${trackKey}` : `/assessment/${trackKey}`
   const backLabel = isGig
-    ? 'Work Moments'
+    ? t('postSession.workMoments')
     : isGrad
-      ? trackKey?.replace('grad_', '').replace(/_/g, ' ') || 'Graduate Track'
-      : track?.name || 'Chapters'
+      ? trackKey?.replace('grad_', '').replace(/_/g, ' ') || t('postSession.workMoments')
+      : track?.name || t('postSession.workMoments')
 
   const [data, setData] = useState<{ result: PostSessionResult; session: VoiceSession } | null>(null)
   const [loading, setLoading] = useState(true)
@@ -78,10 +80,10 @@ export const PostSession: React.FC = () => {
 
   if (loading) {
     return (
-      <DashboardLayout title="Compiling Report" mainClassName="flex-1 p-6 sm:p-10 overflow-y-auto bg-[#FFFEFA]">
-        <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4 font-['Plus_Jakarta_Sans','Inter',system-ui,sans-serif]">
+      <DashboardLayout title={t('postSession.compilingTitle')} mainClassName="flex-1 p-6 sm:p-10 overflow-y-auto bg-[#FFFEFA]">
+        <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4 font-['Plus_Jakarta_Sans','Inter','Noto_Sans_Devanagari',system-ui,sans-serif]">
           <Loader2 className="w-10 h-10 text-[#38B6FF] animate-spin" />
-          <p className="text-base font-bold text-[#0B0F19]">BolStar is preparing your practice summary...</p>
+          <p className="text-base font-bold text-[#0B0F19]">{t('postSession.compiling')}</p>
         </div>
       </DashboardLayout>
     )
@@ -89,14 +91,14 @@ export const PostSession: React.FC = () => {
 
   if (error || !data) {
     return (
-      <DashboardLayout title="Report Error" mainClassName="flex-1 p-6 sm:p-10 overflow-y-auto bg-[#FFFEFA]">
-        <div className="text-center py-20 space-y-4 font-['Plus_Jakarta_Sans','Inter',system-ui,sans-serif]">
-          <p className="text-rose-600 font-semibold">{error || 'Session report not available'}</p>
+      <DashboardLayout title={t('postSession.errorTitle')} mainClassName="flex-1 p-6 sm:p-10 overflow-y-auto bg-[#FFFEFA]">
+        <div className="text-center py-20 space-y-4 font-['Plus_Jakarta_Sans','Inter','Noto_Sans_Devanagari',system-ui,sans-serif]">
+          <p className="text-rose-600 font-semibold">{error || t('postSession.notAvailable')}</p>
           <button
             onClick={() => navigate('/dashboard')}
             className="px-6 py-2.5 bg-[#38B6FF] hover:bg-[#1CA7FA] text-white font-extrabold rounded-xl text-sm transition cursor-pointer"
           >
-            Back to Home
+            {t('common.backToHome')}
           </button>
         </div>
       </DashboardLayout>
@@ -126,35 +128,34 @@ export const PostSession: React.FC = () => {
   }
 
   return (
-    <DashboardLayout title="Session Summary" mainClassName="flex-1 p-6 sm:p-10 overflow-y-auto bg-[#FFFEFA]">
-      <div className="max-w-3xl mx-auto space-y-8 pb-16 font-['Plus_Jakarta_Sans','Inter',system-ui,sans-serif]">
+    <DashboardLayout title={t('postSession.summaryTitle')} mainClassName="flex-1 p-6 sm:p-10 overflow-y-auto bg-[#FFFEFA]">
+      <div className="max-w-3xl mx-auto space-y-8 pb-16 font-['Plus_Jakarta_Sans','Inter','Noto_Sans_Devanagari',system-ui,sans-serif]">
         <button
           onClick={() => navigate(backPath)}
           className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-[#0284C7] transition cursor-pointer capitalize"
         >
-          <ArrowLeft className="w-4 h-4" /> Back to {backLabel}
+          <ArrowLeft className="w-4 h-4" /> {t('postSession.backTo', { label: backLabel })}
         </button>
 
-        {/* 1. Spoken Summary Box */}
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
           <div className="flex items-center justify-between">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-extrabold">
               <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>Practice Completed</span>
+              <span>{t('postSession.completedBadge')}</span>
             </div>
 
             <div className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600">
               <Clock className="w-3.5 h-3.5 text-[#38B6FF]" />
-              <span>{minutes} mins spoken</span>
+              <span>{t('postSession.minsSpoken', { count: minutes })}</span>
             </div>
           </div>
 
           <div className="space-y-3">
             <h1 className="text-2xl sm:text-3xl font-black text-[#0B0F19] tracking-tight">
-              You spoke for {minutes} {minutes === 1 ? 'minute' : 'minutes'} today.
+              {minutes === 1 ? t('postSession.spokeTodayOne') : t('postSession.spokeTodayMany', { count: minutes })}
             </h1>
             <p className="text-base text-slate-600 font-medium leading-relaxed">
-              {result.summary || 'Great job completing your speaking practice today!'}
+              {result.summary || t('postSession.defaultSummary')}
             </p>
           </div>
 
@@ -162,7 +163,7 @@ export const PostSession: React.FC = () => {
             {result.learnerDidWell && (
               <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1">
                 <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">
-                  What you did well
+                  {t('postSession.didWellLabel')}
                 </span>
                 <p className="text-xs sm:text-sm font-semibold text-emerald-950">
                   {result.learnerDidWell}
@@ -173,7 +174,7 @@ export const PostSession: React.FC = () => {
             {result.oneThingToFix && (
               <div className="p-4 rounded-2xl bg-[#EBF7FF] border border-[#BAE6FD] space-y-1">
                 <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#0284C7]">
-                  One thing to practise
+                  {t('postSession.oneThingFixLabel')}
                 </span>
                 <p className="text-xs sm:text-sm font-semibold text-[#0B0F19]">
                   {result.oneThingToFix}
@@ -186,31 +187,30 @@ export const PostSession: React.FC = () => {
             <div className="pt-3 border-t border-slate-100 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-extrabold text-[#0B0F19] flex items-center gap-2">
-                  <Volume2 className="w-4 h-4 text-[#38B6FF]" /> Full Conversation Recording
+                  <Volume2 className="w-4 h-4 text-[#38B6FF]" /> {t('postSession.recordingTitle')}
                 </span>
-                <span className="text-[11px] text-slate-500">Audio Replay</span>
+                <span className="text-[11px] text-slate-500">{t('postSession.audioReplay')}</span>
               </div>
               <audio
                 controls
                 src={session.audio_url}
                 className="w-full h-10 rounded-xl outline-none"
               >
-                Your browser does not support audio playback.
+                {t('postSession.unsupportedAudio')}
               </audio>
             </div>
           )}
         </div>
 
-        {/* 1.5 Gig Work Progress */}
         {evalData?.course === 'gig' && (
           <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 space-y-5 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-[#EBF7FF] text-[#0369A1] border border-[#BAE6FD]">
-                💼 BolStar Work English Progress
+                {t('postSession.gigProgressBadge')}
               </span>
               {typeof evalData.totalMasteredCount === 'number' && (
                 <span className="text-xs font-bold text-slate-600">
-                  {evalData.totalMasteredCount} words &amp; sentences mastered overall
+                  {t('postSession.totalMastered', { count: evalData.totalMasteredCount })}
                 </span>
               )}
             </div>
@@ -218,43 +218,43 @@ export const PostSession: React.FC = () => {
             {evalData.sentenceForToday && (
               <div className="p-4 rounded-2xl bg-[#EBF7FF] border border-[#BAE6FD] space-y-1">
                 <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#0284C7]">
-                  Sentence To Use At Work Today
+                  {t('postSession.sentenceTodayLabel')}
                 </span>
-                <p className="text-base font-black text-[#0B0F19]">"{evalData.sentenceForToday}"</p>
+                <p lang="en" dir="ltr" className="text-base font-black text-[#0B0F19]">"{evalData.sentenceForToday}"</p>
               </div>
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
                 <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">
-                  Said Clearly Today ({(evalData.mastered || []).length})
+                  {t('postSession.saidClearly', { count: (evalData.mastered || []).length })}
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {(evalData.mastered || []).length > 0 ? (
                     (evalData.mastered || []).map((w) => (
-                      <span key={w} className="text-xs font-bold px-2.5 py-1 rounded-lg bg-white text-emerald-900 border border-emerald-200">
+                      <span key={w} lang="en" dir="ltr" className="text-xs font-bold px-2.5 py-1 rounded-lg bg-white text-emerald-900 border border-emerald-200">
                         {w}
                       </span>
                     ))
                   ) : (
-                    <span className="text-xs text-slate-600">Completed warm-up practice.</span>
+                    <span className="text-xs text-slate-600">{t('postSession.completedWarmup')}</span>
                   )}
                 </div>
               </div>
 
               <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-2">
                 <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-800">
-                  Practise Again Next Time ({(evalData.toReview || []).length})
+                  {t('postSession.practiseNextTime', { count: (evalData.toReview || []).length })}
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {(evalData.toReview || []).length > 0 ? (
                     (evalData.toReview || []).map((w) => (
-                      <span key={w} className="text-xs font-bold px-2.5 py-1 rounded-lg bg-white text-amber-900 border border-amber-200">
+                      <span key={w} lang="en" dir="ltr" className="text-xs font-bold px-2.5 py-1 rounded-lg bg-white text-amber-900 border border-amber-200">
                         {w}
                       </span>
                     ))
                   ) : (
-                    <span className="text-xs text-slate-600">Zero carryover items needed!</span>
+                    <span className="text-xs text-slate-600">{t('postSession.zeroCarryover')}</span>
                   )}
                 </div>
               </div>
@@ -343,25 +343,24 @@ export const PostSession: React.FC = () => {
           </div>
         )}
 
-        {/* 2. Three-Tier Ranked Error List */}
         <div className="space-y-4">
           <div className="flex items-center justify-between px-1">
             <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-600">
-              What BolStar Heard Today ({totalErrors} {totalErrors === 1 ? 'item' : 'items'})
+              {t('postSession.heardToday', { count: totalErrors })}
             </h2>
           </div>
 
           <div className="space-y-3">
             <div className="flex items-center justify-between px-1">
               <span className="text-xs font-black text-[#0B0F19] uppercase tracking-wider">
-                Fix These First ({fixFirst.length})
+                {t('postSession.fixTheseFirst', { count: fixFirst.length })}
               </span>
-              <span className="text-[11px] text-slate-500 font-medium">Important for clarity</span>
+              <span className="text-[11px] text-slate-500 font-medium">{t('postSession.importantClarity')}</span>
             </div>
 
             {fixFirst.length === 0 ? (
               <div className="p-5 rounded-2xl bg-white border border-slate-200 text-center text-sm font-medium text-slate-600">
-                🎉 No major errors detected! Your speech was very clear.
+                {t('postSession.noMajorErrors')}
               </div>
             ) : (
               fixFirst.map((err, i) => (
@@ -372,16 +371,16 @@ export const PostSession: React.FC = () => {
                   <div className="flex items-start justify-between gap-2">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-sm font-bold text-rose-600 line-through">
+                        <span lang="en" dir="ltr" className="text-sm font-bold text-rose-600 line-through">
                           "{err.said}"
                         </span>
                         <span className="text-xs font-bold text-slate-400">→</span>
-                        <span className="text-sm font-extrabold text-[#0369A1] bg-[#EBF7FF] border border-[#BAE6FD] px-2.5 py-0.5 rounded-md inline-flex items-center gap-1.5">
+                        <span lang="en" dir="ltr" className="text-sm font-extrabold text-[#0369A1] bg-[#EBF7FF] border border-[#BAE6FD] px-2.5 py-0.5 rounded-md inline-flex items-center gap-1.5">
                           "{err.correct}"
                           <button
                             onClick={() => err.correct && speakText(err.correct)}
                             className="text-[#0284C7] hover:text-[#0B0F19] p-0.5 transition cursor-pointer"
-                            title="Hear correct pronunciation"
+                            title={t('postSession.hearPronunciation')}
                           >
                             <Volume2 className="w-3.5 h-3.5" />
                           </button>
@@ -394,7 +393,7 @@ export const PostSession: React.FC = () => {
 
                     {err.count && err.count > 1 && (
                       <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 shrink-0">
-                        {err.count}× today
+                        {t('postSession.timesToday', { count: err.count })}
                       </span>
                     )}
                   </div>
@@ -411,7 +410,7 @@ export const PostSession: React.FC = () => {
               >
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-black text-[#0B0F19] uppercase tracking-wider">
-                    These Sound a Bit Off
+                    {t('postSession.soundsOff')}
                   </span>
                   <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[#EBF7FF] text-[#0369A1] border border-[#BAE6FD]">
                     {soundsOff.length}
@@ -425,14 +424,14 @@ export const PostSession: React.FC = () => {
                   {soundsOff.map((err, i) => (
                     <div key={err.id || i} className="p-3.5 rounded-xl bg-[#FFFEFA] border border-slate-200 space-y-1">
                       <div className="flex items-center gap-2 flex-wrap text-xs sm:text-sm">
-                        <span className="line-through text-rose-600">"{err.said}"</span>
+                        <span lang="en" dir="ltr" className="line-through text-rose-600">"{err.said}"</span>
                         <span className="text-slate-400">→</span>
-                        <span className="font-bold text-[#0B0F19] flex items-center gap-1.5">
+                        <span lang="en" dir="ltr" className="font-bold text-[#0B0F19] flex items-center gap-1.5">
                           "{err.correct}"
                           <button
                             onClick={() => err.correct && speakText(err.correct)}
                             className="text-[#0284C7] hover:text-[#0B0F19] p-0.5 transition cursor-pointer"
-                            title="Hear correct pronunciation"
+                            title={t('postSession.hearPronunciation')}
                           >
                             <Volume2 className="w-3 h-3" />
                           </button>
@@ -454,7 +453,7 @@ export const PostSession: React.FC = () => {
               >
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-black text-[#0B0F19] uppercase tracking-wider">
-                    Small Things
+                    {t('postSession.smallThings')}
                   </span>
                   <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
                     {smallThings.length}
@@ -468,14 +467,14 @@ export const PostSession: React.FC = () => {
                   {smallThings.map((err, i) => (
                     <div key={err.id || i} className="p-3.5 rounded-xl bg-[#FFFEFA] border border-slate-200 flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 flex-wrap text-xs sm:text-sm">
-                        <span className="text-slate-600">"{err.said}"</span>
+                        <span lang="en" dir="ltr" className="text-slate-600">"{err.said}"</span>
                         <span className="text-slate-400">→</span>
-                        <span className="font-bold text-[#0B0F19] flex items-center gap-1.5">
+                        <span lang="en" dir="ltr" className="font-bold text-[#0B0F19] flex items-center gap-1.5">
                           "{err.correct}"
                           <button
                             onClick={() => err.correct && speakText(err.correct)}
                             className="text-[#0284C7] hover:text-[#0B0F19] p-0.5 transition cursor-pointer"
-                            title="Hear correct pronunciation"
+                            title={t('postSession.hearPronunciation')}
                           >
                             <Volume2 className="w-3 h-3" />
                           </button>
@@ -489,10 +488,9 @@ export const PostSession: React.FC = () => {
           )}
         </div>
 
-        {/* 3. Three "What Next?" Cards */}
         <div className="space-y-4 pt-4">
           <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-600 px-1">
-            What Next?
+            {t('postSession.whatNext')}
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -505,10 +503,10 @@ export const PostSession: React.FC = () => {
               </div>
               <div>
                 <h3 className="text-sm font-extrabold text-[#0B0F19] group-hover:text-[#0284C7] transition-colors">
-                  Do This Again
+                  {t('postSession.doAgainTitle')}
                 </h3>
                 <p className="text-xs text-slate-600 mt-1">
-                  Practise the same session to build muscle memory.
+                  {t('postSession.doAgainDesc')}
                 </p>
               </div>
             </div>
@@ -522,10 +520,10 @@ export const PostSession: React.FC = () => {
               </div>
               <div>
                 <h3 className="text-sm font-extrabold text-[#0B0F19] group-hover:text-[#0284C7] transition-colors">
-                  {isGig || isGrad ? 'Back to Job Roles' : 'Next Chapter'}
+                  {t('postSession.backRolesTitle')}
                 </h3>
                 <p className="text-xs text-slate-600 mt-1">
-                  {isGig || isGrad ? 'Start your next recommended session.' : `Explore other chapters in ${track?.name || 'this track'}.`}
+                  {t('postSession.backRolesDesc')}
                 </p>
               </div>
             </div>
@@ -539,10 +537,10 @@ export const PostSession: React.FC = () => {
               </div>
               <div>
                 <h3 className="text-sm font-extrabold text-[#0B0F19] group-hover:text-[#0284C7] transition-colors">
-                  Free Practice
+                  {t('postSession.freePracticeTitle')}
                 </h3>
                 <p className="text-xs text-slate-600 mt-1">
-                  Tell BolStar anything you want to practise.
+                  {t('postSession.freePracticeDesc')}
                 </p>
               </div>
             </div>

@@ -12,19 +12,21 @@ import {
   CheckCircle2,
   Briefcase,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { loginUser } from "@/lib/api/auth";
 import { useDocumentHead } from "@/hooks/useDocumentHead";
 import { BolStarLogo } from "@/components/BolStarLogo";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 export const Index: React.FC = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [guestId, setGuestId] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
   useDocumentHead({
-    description:
-      "Learn practical spoken English for daily work in 6-minute AI voice sessions explained in Hindi, Marathi, Tamil, Telugu, and regional languages.",
+    description: t("landing.subtitle"),
   });
 
   useEffect(() => {
@@ -39,7 +41,7 @@ export const Index: React.FC = () => {
     setError("");
     const value = guestId.trim();
     if (!value) {
-      setError("Please enter your Guest ID, email, or phone number.");
+      setError(t("landing.emptyError"));
       return;
     }
 
@@ -48,7 +50,7 @@ export const Index: React.FC = () => {
       await loginUser(value);
       navigate("/dashboard");
     } catch (err: any) {
-      setError(err?.message || "Failed to log in. Please try again.");
+      setError(err?.message || t("landing.loginFailed"));
     } finally {
       setIsLoading(false);
     }
@@ -57,68 +59,67 @@ export const Index: React.FC = () => {
   const features = [
     {
       icon: <Mic className="w-5 h-5 text-[#0284C7]" />,
-      title: "6-Min Daily Voice Practice",
-      desc: "Speak out loud with a calm AI voice coach at your own pace",
-      badge: "Voice-to-Voice",
+      title: t("landing.features.voiceTitle"),
+      desc: t("landing.features.voiceDesc"),
+      badge: t("landing.features.voiceBadge"),
     },
     {
       icon: <Languages className="w-5 h-5 text-[#0284C7]" />,
-      title: "Explained in Your Language",
-      desc: "Easy Hindi, Marathi, Tamil, Telugu & regional explanations",
-      badge: "Own Language",
+      title: t("landing.features.langTitle"),
+      desc: t("landing.features.langDesc"),
+      badge: t("landing.features.langBadge"),
     },
     {
       icon: <Briefcase className="w-5 h-5 text-[#0284C7]" />,
-      title: "12 Real Job Tracks",
-      desc: "Words & polite replies for drivers, delivery, retail, tech & more",
-      badge: "Work Ready",
+      title: t("landing.features.rolesTitle"),
+      desc: t("landing.features.rolesDesc"),
+      badge: t("landing.features.rolesBadge"),
     },
     {
       icon: <MessageSquare className="w-5 h-5 text-[#0284C7]" />,
-      title: "Gentle Word & Sound Fixes",
-      desc: "Fix one tricky word or sound every lesson with zero embarrassment",
-      badge: "Step by Step",
+      title: t("landing.features.fixesTitle"),
+      desc: t("landing.features.fixesDesc"),
+      badge: t("landing.features.fixesBadge"),
     },
   ];
 
-  const jobRoles = [
-    "🚕 Driver",
-    "📦 Delivery",
-    "📞 Telecaller",
-    "🛍️ Store Staff",
-    "🛠️ Technician",
-    "💡 Electrician",
-    "🔧 Plumber",
-    "🛡️ Security",
-    "🍳 Cook",
-    "🤝 Caregiver",
-  ];
+  const jobChipKeys = [
+    "driver",
+    "delivery",
+    "telecaller",
+    "store_staff",
+    "technician",
+    "electrician",
+    "plumber",
+    "security_guard",
+    "cook",
+    "caregiver",
+  ] as const;
 
   return (
-    <div className="min-h-screen bolstar-surface text-[#0B0F19] font-['Plus_Jakarta_Sans','Inter',system-ui,sans-serif] flex flex-col">
+    <div className="min-h-screen bolstar-surface text-[#0B0F19] font-['Plus_Jakarta_Sans','Inter','Noto_Sans_Devanagari',system-ui,sans-serif] flex flex-col">
       {/* Top Bar */}
       <div className="w-full bg-[#0B0F19] text-white py-2 px-4 text-center text-[11px] sm:text-xs font-medium tracking-wide">
-        <span>
-          BolStar · 6-Minute Daily Work English · Explained in Your Own Language · 12 Job Roles
-        </span>
+        <span>{t("landing.topBar")}</span>
       </div>
 
       {/* Navbar */}
-      <header className="sticky top-0 z-30 flex items-center justify-between px-4 md:px-10 py-3.5 bg-[#FFFEFA]/90 backdrop-blur-md border-b border-slate-200/80">
-        <Link to="/" className="flex items-center gap-2.5 cursor-pointer" aria-label="BolStar Home">
+      <header className="sticky top-0 z-30 flex items-center justify-between px-4 md:px-10 py-3.5 bg-[#FFFEFA]/90 backdrop-blur-md border-b border-slate-200/80 gap-2">
+        <Link to="/" className="flex items-center gap-2.5 cursor-pointer shrink-0" aria-label="BolStar Home">
           <BolStarLogo size="md" />
         </Link>
 
-        <div className="flex items-center gap-2.5">
-          <span className="inline-flex items-center gap-1.5 bg-[#EBF7FF] border border-[#BAE6FD] text-[#0369A1] rounded-full px-3.5 py-1 text-xs font-extrabold whitespace-nowrap">
+        <div className="flex items-center gap-2 sm:gap-2.5">
+          <LanguageSwitcher syncBackend={false} />
+          <span className="hidden sm:inline-flex items-center gap-1.5 bg-[#EBF7FF] border border-[#BAE6FD] text-[#0369A1] rounded-full px-3.5 py-1.5 text-xs font-extrabold whitespace-nowrap">
             <Sparkles className="w-3.5 h-3.5 text-[#38B6FF]" />
-            Beta · Free
+            {t("common.betaFree")}
           </span>
           <a
             href="#sign-in-card"
-            className="hidden sm:inline-flex items-center px-4 py-1.5 rounded-full text-xs font-bold bg-[#0B0F19] text-white hover:bg-slate-800 transition"
+            className="hidden md:inline-flex items-center px-4 py-1.5 rounded-full text-xs font-bold bg-[#0B0F19] text-white hover:bg-slate-800 transition"
           >
-            Sign In
+            {t("landing.signIn")}
           </a>
         </div>
       </header>
@@ -126,40 +127,38 @@ export const Index: React.FC = () => {
       {/* Main Split Hero */}
       <main className="flex-1 w-full max-w-6xl mx-auto px-4 md:px-8 py-8 md:py-14">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Left Column: Value Proposition + Job Pills + Features */}
+          {/* Left Column */}
           <div className="lg:col-span-7 space-y-6 text-left">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 shadow-xs text-xs font-bold text-slate-700">
               <span className="w-2 h-2 rounded-full bg-[#38B6FF] animate-pulse" />
-              <span>AI Spoken English Coach for Everyday Work</span>
+              <span>{t("landing.heroBadge")}</span>
             </div>
 
             <div className="space-y-4">
-              <h1 className="text-3xl sm:text-5xl font-black text-[#0B0F19] leading-[1.12] tracking-tight">
-                Speak English at Work with{" "}
+              <h1 className="text-3xl sm:text-5xl font-black text-[#0B0F19] leading-[1.18] tracking-tight">
+                {t("landing.headlineBefore")}{" "}
                 <span className="relative inline-block text-[#0284C7]">
-                  <span className="relative z-10">Confidence</span>
+                  <span className="relative z-10">{t("landing.headlineHighlight")}</span>
                   <span className="absolute left-0 right-0 bottom-1 h-3 bg-[#38B6FF]/25 -z-0 rounded-sm" />
                 </span>
               </h1>
               <p className="text-sm sm:text-lg text-slate-600 font-medium max-w-xl leading-relaxed">
-                Practise real customer calls, directions, greetings, and daily work sentences in just{" "}
-                <strong className="text-[#0B0F19]">6 minutes a day</strong> — with clear guidance in{" "}
-                <strong className="text-[#0B0F19]">Hindi &amp; Indian languages</strong>.
+                {t("landing.subtitle")}
               </p>
             </div>
 
             {/* Job Role Chips */}
             <div className="space-y-2.5">
               <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                <Target className="w-3.5 h-3.5 text-[#38B6FF]" /> Built for 12 Real Job Roles
+                <Target className="w-3.5 h-3.5 text-[#38B6FF]" /> {t("landing.rolesHeading")}
               </p>
               <div className="flex flex-wrap gap-2">
-                {jobRoles.map((role) => (
+                {jobChipKeys.map((roleKey) => (
                   <span
-                    key={role}
+                    key={roleKey}
                     className="inline-flex items-center px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-800 text-xs font-bold shadow-xs"
                   >
-                    {role}
+                    {t(`landing.roleChips.${roleKey}`)}
                   </span>
                 ))}
               </div>
@@ -189,7 +188,7 @@ export const Index: React.FC = () => {
             </div>
           </div>
 
-          {/* Right Column: Signup & Sign In Card */}
+          {/* Right Column */}
           <section
             id="sign-in-card"
             className="lg:col-span-5 w-full max-w-md mx-auto lg:mx-0 bg-white rounded-3xl shadow-[0_20px_50px_-15px_rgba(56,182,255,0.22)] border border-slate-200 overflow-hidden"
@@ -198,17 +197,16 @@ export const Index: React.FC = () => {
             <div className="h-1.5 w-full bg-gradient-to-r from-[#0B0F19] via-[#38B6FF] to-[#0284C7]" />
 
             <div className="p-6 sm:p-8 space-y-6">
-              {/* New User CTA */}
               <div className="space-y-3 text-center">
                 <div className="flex justify-center">
                   <BolStarLogo size="md" />
                 </div>
                 <div className="space-y-1">
                   <h2 className="text-lg sm:text-xl font-black text-[#0B0F19]">
-                    Start Speaking Today
+                    {t("landing.cardTitle")}
                   </h2>
                   <p className="text-xs text-slate-500 font-medium">
-                    Pick your job &amp; language in under 1 minute
+                    {t("landing.cardSubtitle")}
                   </p>
                 </div>
 
@@ -216,37 +214,35 @@ export const Index: React.FC = () => {
                   to="/signup"
                   className="w-full py-3.5 px-4 bg-[#38B6FF] hover:bg-[#1CA7FA] text-white font-extrabold rounded-2xl text-sm transition-all duration-200 shadow-md shadow-[#38B6FF]/25 active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2"
                 >
-                  <span>Create Free Account</span>
+                  <span>{t("landing.createAccount")}</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
 
                 <div className="flex items-center justify-center gap-3 text-[11px] font-semibold text-slate-500 pt-1">
                   <span className="inline-flex items-center gap-1">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#38B6FF]" /> No credit card
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#38B6FF]" /> {t("landing.noCard")}
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#38B6FF]" /> Hindi &amp; regional help
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#38B6FF]" /> {t("landing.localHelp")}
                   </span>
                 </div>
               </div>
 
-              {/* Divider */}
               <div className="flex items-center gap-3">
                 <div className="flex-1 h-px bg-slate-200" />
                 <span className="text-[11px] text-slate-400 uppercase font-extrabold tracking-wider">
-                  Already have an ID?
+                  {t("landing.alreadyHaveId")}
                 </span>
                 <div className="flex-1 h-px bg-slate-200" />
               </div>
 
-              {/* Sign In Form */}
               <form onSubmit={handleLogin} className="space-y-4">
                 <div className="space-y-1.5 text-left">
                   <label
                     htmlFor="guest-id"
                     className="text-xs font-extrabold uppercase tracking-wider text-slate-600 block"
                   >
-                    Guest ID / Email / Phone
+                    {t("landing.inputLabel")}
                   </label>
                   <div className="relative">
                     <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
@@ -256,7 +252,7 @@ export const Index: React.FC = () => {
                       type="text"
                       value={guestId}
                       onChange={(e) => setGuestId(e.target.value)}
-                      placeholder="Enter Guest ID, email, or phone number"
+                      placeholder={t("landing.inputPlaceholder")}
                       className="w-full pl-10 pr-4 py-3 rounded-2xl border border-slate-200 bg-[#FFFEFA] text-sm text-[#0B0F19] placeholder-slate-400 focus:outline-none focus:border-[#38B6FF] focus:bg-white transition font-medium"
                     />
                   </div>
@@ -275,12 +271,12 @@ export const Index: React.FC = () => {
                   disabled={isLoading}
                   className="w-full py-3.5 bg-[#0B0F19] hover:bg-slate-800 text-white font-extrabold rounded-2xl text-sm transition-all duration-200 shadow-sm active:scale-[0.98] disabled:opacity-50 cursor-pointer"
                 >
-                  {isLoading ? "Signing in…" : "Continue Learning"}
+                  {isLoading ? t("landing.signingIn") : t("landing.continueLearning")}
                 </button>
               </form>
 
               <p className="text-center text-[11px] text-slate-500 pt-2 border-t border-slate-100">
-                Need help? Email support at{" "}
+                {t("common.needHelp")}{" "}
                 <a
                   href="mailto:vivek@cloopapp.com"
                   className="text-[#0284C7] font-bold hover:underline"

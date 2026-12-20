@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { DashboardLayout } from "@/layouts/DashboardLayout";
 import { 
   ChevronDown, 
@@ -78,6 +79,7 @@ function UserBubble({ msg }: { msg: TopicChatMessage }) {
 }
 
 function CorrectionBubble({ msg }: { msg: TopicChatMessage }) {
+  const { t } = useTranslation();
   const feedback = msg.feedback;
   const isCorrect = feedback?.is_correct ?? true;
   const score = feedback?.score_percent;
@@ -98,7 +100,7 @@ function CorrectionBubble({ msg }: { msg: TopicChatMessage }) {
 
           {feedback && !isCorrect && feedback.explanation && (
             <div className="mt-2.5 pt-2.5 border-t border-rose-200 text-xs font-semibold text-rose-800 flex items-center gap-1.5">
-              <span className="shrink-0 font-bold text-amber-600">💡 Tip:</span>
+              <span className="shrink-0 font-bold text-amber-600">{t("workChats.tip")}</span>
               <span>{feedback.explanation}</span>
             </div>
           )}
@@ -106,7 +108,7 @@ function CorrectionBubble({ msg }: { msg: TopicChatMessage }) {
 
         {score !== undefined && (
           <div className="flex items-center justify-end gap-1.5 mt-1 mr-1 text-[11px] font-bold text-slate-500">
-            <span>Accuracy:</span>
+            <span>{t("workChats.accuracy")}</span>
             <span className={score >= 80 ? "text-emerald-600 font-extrabold" : score >= 50 ? "text-amber-600 font-extrabold" : "text-rose-600 font-extrabold"}>
               {score}%
             </span>
@@ -126,6 +128,7 @@ function AiBubble({
   onSpeak: (text: string) => void;
   preferredLanguage?: string;
 }) {
+  const { t } = useTranslation();
   const effectiveLang = (preferredLanguage && preferredLanguage !== "English") ? preferredLanguage : "Hindi";
   const [isTranslating, setIsTranslating] = useState(false);
   const [translatedText, setTranslatedText] = useState<string | null>(null);
@@ -153,7 +156,7 @@ function AiBubble({
       setShowTranslation(true);
     } catch (err: any) {
       console.error("Translation error:", err);
-      setError("Failed to translate");
+      setError(t("workChats.translateError"));
     } finally {
       setIsTranslating(false);
     }
@@ -172,7 +175,7 @@ function AiBubble({
           <div className="mt-2 pt-2 bg-[#EBF7FF] rounded-xl p-3 border border-[#BAE6FD] animate-in fade-in duration-200">
             <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#0284C7] mb-1">
               <Languages className="w-3.5 h-3.5" />
-              <span>{effectiveLang} Translation</span>
+              <span>{t("workChats.langTranslation", { lang: effectiveLang })}</span>
             </div>
             <p className="text-xs sm:text-sm font-semibold text-[#0B0F19] leading-relaxed break-words">
               {translatedText}
@@ -189,7 +192,7 @@ function AiBubble({
               className="flex items-center gap-1 text-[11px] font-extrabold text-[#0284C7] hover:text-[#38B6FF] transition cursor-pointer"
             >
               <Volume2 className="w-3.5 h-3.5" />
-              <span>Listen</span>
+              <span>{t("common.listen")}</span>
             </button>
 
             <button
@@ -205,12 +208,12 @@ function AiBubble({
               {isTranslating ? (
                 <>
                   <Loader2 className="w-3.5 h-3.5 animate-spin text-[#38B6FF]" />
-                  <span>Translating...</span>
+                  <span>{t("workChats.translating")}</span>
                 </>
               ) : (
                 <>
                   <Languages className="w-3.5 h-3.5 text-[#38B6FF]" />
-                  <span>{showTranslation ? `Hide ${effectiveLang}` : `Translate (${effectiveLang})`}</span>
+                  <span>{showTranslation ? t("workChats.hideTranslation", { lang: effectiveLang }) : t("workChats.translateBtn", { lang: effectiveLang })}</span>
                 </>
               )}
             </button>
@@ -248,6 +251,7 @@ function GoalsBar({
   open: boolean; 
   onToggle: () => void 
 }) {
+  const { t } = useTranslation();
   if (!goals || goals.length === 0) return null;
 
   const completedCount = goals.filter((g) => g.is_completed || g.chat_goal_progress?.[0]?.is_completed).length;
@@ -261,7 +265,7 @@ function GoalsBar({
         <div className="flex items-center gap-2">
           <Trophy className="w-4 h-4 text-amber-500" />
           <span className="text-xs font-extrabold text-[#0B0F19]">
-            Session Goals ({completedCount}/{goals.length} completed)
+            {t("workChats.sessionGoals", { done: completedCount, total: goals.length })}
           </span>
         </div>
         {open ? <ChevronUp className="w-4 h-4 text-slate-500" /> : <ChevronDown className="w-4 h-4 text-slate-500" />}
@@ -291,7 +295,7 @@ function GoalsBar({
                         {idx + 1}
                       </div>
                     )}
-                    <span className="text-[10px] font-extrabold text-slate-500">GOAL {idx + 1}</span>
+                    <span className="text-[10px] font-extrabold text-slate-500">{t("workChats.goalPrefix", { num: idx + 1 })}</span>
                   </div>
                 </div>
                 <p className="text-[11px] font-bold line-clamp-2 leading-tight">{g.title}</p>
@@ -327,6 +331,7 @@ function TopicScorecard({
   nextChapterTitle,
   onBackToModules
 }: TopicScorecardProps) {
+  const { t } = useTranslation();
   const userTurns = messages.filter((m) => m.sender === "user");
   const scores = userTurns
     .map((m) => m.feedback?.score_percent)
@@ -353,7 +358,7 @@ function TopicScorecard({
           <div>
             <div className="flex items-center gap-2">
               <span className="text-[11px] font-extrabold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-[#EBF7FF] text-[#0369A1] border border-[#BAE6FD]">
-                Topic Session Completed
+                {t("workChats.completedBadge")}
               </span>
               <span className="flex items-center gap-1 text-[11px] font-extrabold text-amber-600">
                 <Sparkles className="w-3 h-3 fill-amber-400 text-amber-500" /> 100 XP
@@ -373,10 +378,10 @@ function TopicScorecard({
         <div className="flex items-center gap-3 bg-[#FFFEFA] border border-slate-200 rounded-2xl px-5 py-3 shrink-0 self-start sm:self-auto">
           <div className="text-right">
             <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 block">
-              Overall Accuracy
+              {t("workChats.overallAccuracy")}
             </span>
             <span className="text-xs font-extrabold text-[#0284C7]">
-              {avgScore >= 85 ? "Mastery Level 🌟" : avgScore >= 70 ? "Proficient 🎯" : "Developing 💪"}
+              {avgScore >= 85 ? t("workChats.mastery") : avgScore >= 70 ? t("workChats.proficient") : t("workChats.developing")}
             </span>
           </div>
           <div className="w-14 h-14 rounded-full bg-[#EBF7FF] border-2 border-[#38B6FF] flex items-center justify-center font-black text-xl text-[#0B0F19]">
@@ -389,7 +394,7 @@ function TopicScorecard({
         <div className="bg-[#FFFEFA] border border-slate-200 rounded-2xl p-3.5 flex flex-col justify-between">
           <div className="flex items-center gap-2 text-slate-500 text-xs font-bold">
             <Clock className="w-4 h-4 text-[#38B6FF]" />
-            <span>Time Practiced</span>
+            <span>{t("workChats.timePracticed")}</span>
           </div>
           <p className="text-lg font-black text-[#0B0F19] mt-2 tabular-nums">
             {fmtTime(elapsedSeconds)}
@@ -399,30 +404,30 @@ function TopicScorecard({
         <div className="bg-[#FFFEFA] border border-slate-200 rounded-2xl p-3.5 flex flex-col justify-between">
           <div className="flex items-center gap-2 text-slate-500 text-xs font-bold">
             <Star className="w-4 h-4 text-amber-500" />
-            <span>Turns Practiced</span>
+            <span>{t("workChats.turnsPracticed")}</span>
           </div>
           <p className="text-lg font-black text-[#0B0F19] mt-2">
-            {userTurns.length} Turns
+            {t("workChats.turnsCount", { count: userTurns.length })}
           </p>
         </div>
 
         <div className="bg-[#FFFEFA] border border-slate-200 rounded-2xl p-3.5 flex flex-col justify-between">
           <div className="flex items-center gap-2 text-slate-500 text-xs font-bold">
             <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-            <span>Goals Met</span>
+            <span>{t("workChats.goalsMet")}</span>
           </div>
           <p className="text-lg font-black text-[#0B0F19] mt-2">
-            {completedGoalsCount} of {goals.length}
+            {t("workChats.goalsOf", { done: completedGoalsCount, total: goals.length })}
           </p>
         </div>
 
         <div className="bg-[#FFFEFA] border border-slate-200 rounded-2xl p-3.5 flex flex-col justify-between">
           <div className="flex items-center gap-2 text-slate-500 text-xs font-bold">
             <Award className="w-4 h-4 text-[#0284C7]" />
-            <span>Corrections</span>
+            <span>{t("workChats.corrections")}</span>
           </div>
           <p className="text-lg font-black text-[#0B0F19] mt-2">
-            {correctionsCount} Refinements
+            {t("workChats.refinements", { count: correctionsCount })}
           </p>
         </div>
       </div>
@@ -431,10 +436,10 @@ function TopicScorecard({
         <div className="flex items-center justify-between">
           <h4 className="text-xs font-black uppercase tracking-wider text-slate-600 flex items-center gap-2">
             <Trophy className="w-3.5 h-3.5 text-amber-500" />
-            <span>Topic Fluency Goals Checklist</span>
+            <span>{t("workChats.goalsChecklist")}</span>
           </h4>
           <span className="text-xs font-extrabold text-[#0284C7]">
-            {completedGoalsCount}/{goals.length} Completed
+            {t("workChats.completedFraction", { done: completedGoalsCount, total: goals.length })}
           </span>
         </div>
 
@@ -462,7 +467,7 @@ function TopicScorecard({
         <div className="bg-[#EBF7FF] border border-[#BAE6FD] rounded-2xl p-4 sm:p-5 text-xs text-[#0B0F19] space-y-1.5">
           <div className="flex items-center gap-1.5 font-extrabold text-[#0284C7]">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Coach's Final Takeaway</span>
+            <span>{t("workChats.coachTakeaway")}</span>
           </div>
           <p className="leading-relaxed text-slate-700 italic">
             "{lastAiMsg.message}"
@@ -477,7 +482,7 @@ function TopicScorecard({
           className="w-full sm:w-auto px-5 py-3 rounded-xl bg-[#FFFEFA] hover:bg-slate-100 text-[#0B0F19] border border-slate-200 font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer"
         >
           <RotateCcw className="w-3.5 h-3.5 text-[#38B6FF]" />
-          <span>Practice Topic Again</span>
+          <span>{t("workChats.practiceAgain")}</span>
         </button>
 
         <div className="flex items-center gap-2.5 w-full sm:w-auto">
@@ -486,7 +491,7 @@ function TopicScorecard({
             onClick={onBackToModules}
             className="flex-1 sm:flex-none px-5 py-3 rounded-xl bg-white hover:bg-slate-100 text-slate-600 hover:text-[#0B0F19] border border-slate-200 font-bold text-xs transition cursor-pointer"
           >
-            All Chats
+            {t("workChats.allChats")}
           </button>
 
           {nextChapterTitle && onNextChapter ? (
@@ -495,7 +500,7 @@ function TopicScorecard({
               onClick={onNextChapter}
               className="flex-1 sm:flex-none px-6 py-3 rounded-xl bg-[#38B6FF] hover:bg-[#1CA7FA] text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-sm transition cursor-pointer"
             >
-              <span>Next: {nextChapterTitle}</span>
+              <span>{t("workChats.nextBtn", { title: nextChapterTitle })}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           ) : (
@@ -504,7 +509,7 @@ function TopicScorecard({
               onClick={onBackToModules}
               className="flex-1 sm:flex-none px-6 py-3 rounded-xl bg-[#38B6FF] hover:bg-[#1CA7FA] text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-sm transition cursor-pointer"
             >
-              <span>Explore More Topics</span>
+              <span>{t("workChats.exploreMore")}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           )}
@@ -515,6 +520,7 @@ function TopicScorecard({
 }
 
 export const EnglishTutorChat: React.FC = () => {
+  const { t } = useTranslation();
   const currentUser = getCurrentUser();
   const preferredLanguage =
     (currentUser?.second_language && currentUser.second_language !== "English"
@@ -782,7 +788,7 @@ export const EnglishTutorChat: React.FC = () => {
               {topicTitle}
             </span>
             <span className="hidden sm:inline text-xs text-slate-500 truncate font-semibold">
-              • BolStar Work Chat
+              {t("workChats.subTitleTag")}
             </span>
           </div>
 
@@ -797,7 +803,7 @@ export const EnglishTutorChat: React.FC = () => {
               }`}
             >
               {isVoiceEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
-              <span>{isVoiceEnabled ? "Voice On" : "Voice Off"}</span>
+              <span>{isVoiceEnabled ? t("workChats.voiceOn") : t("workChats.voiceOff")}</span>
             </button>
 
             <div className="flex items-center gap-1.5 bg-[#FFFEFA] border border-slate-200 px-3 py-1 rounded-full text-xs font-extrabold text-[#0B0F19] tabular-nums">
@@ -816,12 +822,12 @@ export const EnglishTutorChat: React.FC = () => {
             {loading ? (
               <div className="flex flex-col items-center justify-center py-20 space-y-3 text-slate-500">
                 <Loader2 className="w-6 h-6 animate-spin text-[#38B6FF]" />
-                <p className="text-xs font-semibold">Connecting to BolStar...</p>
+                <p className="text-xs font-semibold">{t("workChats.connecting")}</p>
               </div>
             ) : messages.length === 0 ? (
               <div className="flex justify-center items-center py-20 text-slate-500 text-sm">
                 <Loader2 className="w-5 h-5 animate-spin text-[#38B6FF] mr-2" />
-                Initializing scenario...
+                {t("workChats.initializing")}
               </div>
             ) : (
               messages.map((msg, index) => {
@@ -874,10 +880,10 @@ export const EnglishTutorChat: React.FC = () => {
                   </div>
                   <div>
                     <p className="text-xs font-extrabold text-[#0B0F19]">
-                      🎉 Topic Completed: {topicTitle}
+                      {t("workChats.completedLabel", { title: topicTitle })}
                     </p>
                     <p className="text-[11px] text-slate-600 font-medium">
-                      All fluency goals satisfied! Review your scorecard above.
+                      {t("workChats.completedHint")}
                     </p>
                   </div>
                 </div>
@@ -888,7 +894,7 @@ export const EnglishTutorChat: React.FC = () => {
                     onClick={handlePracticeAgain}
                     className="flex-1 sm:flex-none px-4 py-2 bg-white hover:bg-slate-50 text-[#0B0F19] border border-slate-200 font-bold text-xs rounded-xl transition cursor-pointer"
                   >
-                    Practice Again
+                    {t("workChats.practiceAgain")}
                   </button>
                   {nextChapter ? (
                     <button
@@ -896,7 +902,7 @@ export const EnglishTutorChat: React.FC = () => {
                       onClick={handleNextChapter}
                       className="flex-1 sm:flex-none px-5 py-2 bg-[#38B6FF] hover:bg-[#1CA7FA] text-white font-extrabold text-xs rounded-xl shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer"
                     >
-                      <span>Next: {nextChapter.title}</span>
+                      <span>{t("workChats.nextBtn", { title: nextChapter.title })}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   ) : (
@@ -905,7 +911,7 @@ export const EnglishTutorChat: React.FC = () => {
                       onClick={() => navigate("/modules")}
                       className="flex-1 sm:flex-none px-5 py-2 bg-[#38B6FF] hover:bg-[#1CA7FA] text-white font-extrabold text-xs rounded-xl shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer"
                     >
-                      <span>All Work Chats</span>
+                      <span>{t("workChats.allChats")}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   )}
@@ -930,7 +936,7 @@ export const EnglishTutorChat: React.FC = () => {
                       handleSend();
                     }
                   }}
-                  placeholder="Type your answer..."
+                  placeholder={t("workChats.typeAnswerPlaceholder")}
                   disabled={sending || loading}
                   className="flex-1 min-h-[44px] sm:min-h-[48px] max-h-[160px] resize-none overflow-y-auto rounded-xl sm:rounded-2xl border border-slate-200 bg-[#FFFEFA] px-3 sm:px-4 py-2.5 sm:py-3 text-[#0B0F19] text-xs sm:text-sm font-medium placeholder-slate-400 focus:outline-none focus:border-[#38B6FF] focus:bg-white transition leading-relaxed"
                   autoFocus

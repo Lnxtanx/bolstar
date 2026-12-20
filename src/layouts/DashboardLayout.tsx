@@ -3,9 +3,11 @@ import { AppSidebar } from "./AppSidebar";
 import { MobileBottomNav } from "./MobileBottomNav";
 import { ChevronLeft, Bell, Menu } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { getCurrentUser } from "@/lib/api/auth";
 import { getUnreadCount, subscribeToNotifications } from "@/features/notifications/notifications-store";
 import { BolStarLogo } from "@/components/BolStarLogo";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -23,6 +25,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { t } = useTranslation();
   const user = getCurrentUser();
   const [userInitials, setUserInitials] = useState("BS");
   const [unreadCount, setUnreadCount] = useState<number>(() => getUnreadCount());
@@ -48,20 +51,20 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   const isRootDashboard = location.pathname === "/dashboard";
 
   return (
-    <div className="min-h-screen min-h-[100dvh] bg-[#FFFEFA] text-[#0B0F19] flex font-['Plus_Jakarta_Sans','Inter',system-ui,sans-serif]">
+    <div className="min-h-screen min-h-[100dvh] bg-[#FFFEFA] text-[#0B0F19] flex font-['Plus_Jakarta_Sans','Inter','Noto_Sans_Devanagari',system-ui,sans-serif]">
       <AppSidebar
         isOpen={isMobileSidebarOpen}
         onClose={() => setIsMobileSidebarOpen(false)}
       />
 
       <div className="flex-1 ml-0 md:ml-64 flex flex-col min-w-0 h-screen h-[100dvh] overflow-hidden bg-[#FFFEFA] relative">
-        <header className="h-14 sm:h-16 shrink-0 border-b border-slate-200 bg-white/95 backdrop-blur-md [-webkit-backdrop-filter:blur(12px)] flex items-center justify-between px-3.5 sm:px-6 z-10">
+        <header className="h-14 sm:h-16 shrink-0 border-b border-slate-200 bg-white/95 backdrop-blur-md [-webkit-backdrop-filter:blur(12px)] flex items-center justify-between px-3.5 sm:px-6 z-20">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={() => setIsMobileSidebarOpen(true)}
               className="md:hidden w-9 h-9 hover:bg-slate-100 rounded-xl flex items-center justify-center text-slate-700 hover:text-[#0B0F19] transition cursor-pointer shrink-0"
-              title="Open Navigation Menu"
+              title={t("nav.openMenu")}
             >
               <Menu className="w-5 h-5" />
             </button>
@@ -71,7 +74,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
                 type="button"
                 onClick={() => navigate(-1)}
                 className="w-8 h-8 hover:bg-slate-100 rounded-xl flex items-center justify-center text-slate-600 hover:text-[#0B0F19] transition cursor-pointer shrink-0"
-                title="Go Back"
+                title={t("nav.goBack")}
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
@@ -83,19 +86,21 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
                   <BolStarLogo size="sm" />
                 </div>
               )}
-              {(!isRootDashboard || title !== "Home") && (
+              {(!isRootDashboard || title !== t("nav.home")) && title && (
                 <h1 className="text-sm sm:text-base font-extrabold text-[#0B0F19] tracking-tight truncate">
-                  {title || "Home"}
+                  {title}
                 </h1>
               )}
             </div>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <LanguageSwitcher compact syncBackend />
+
             <button
               onClick={() => navigate("/notifications")}
               className="relative w-9 h-9 hover:bg-[#EBF7FF] rounded-xl flex items-center justify-center text-slate-600 hover:text-[#0284C7] transition cursor-pointer"
-              title="Notifications"
+              title={t("nav.notifications")}
             >
               <Bell className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
               {unreadCount > 0 && (
@@ -108,7 +113,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
             <button
               onClick={() => navigate("/profile")}
               className="w-9 h-9 rounded-full border border-[#BAE6FD] bg-[#EBF7FF] text-[#0284C7] font-extrabold text-xs flex items-center justify-center hover:border-[#38B6FF] transition cursor-pointer"
-              title="Profile"
+              title={t("nav.profile")}
             >
               {userInitials}
             </button>

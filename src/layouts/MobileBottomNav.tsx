@@ -1,19 +1,21 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Home, Mic, MessageCircle, BarChart3, User } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 export const MobileBottomNav: React.FC = () => {
   const location = useLocation();
+  const { t } = useTranslation();
 
   const navItems = [
     {
-      title: "Home",
+      title: t("nav.home"),
       url: "/dashboard",
       icon: Home,
       isActive: location.pathname === "/dashboard",
     },
     {
-      title: "Speak",
+      title: t("nav.mobileSpeak"),
       url: "/assessment",
       icon: Mic,
       isActive:
@@ -21,7 +23,7 @@ export const MobileBottomNav: React.FC = () => {
         location.pathname.startsWith("/practice"),
     },
     {
-      title: "Chats",
+      title: t("nav.mobileChats"),
       url: "/modules",
       icon: MessageCircle,
       isActive:
@@ -31,7 +33,7 @@ export const MobileBottomNav: React.FC = () => {
         location.pathname.startsWith("/tutor-chat"),
     },
     {
-      title: "Progress",
+      title: t("nav.mobileProgress"),
       url: "/fluency-dashboard",
       icon: BarChart3,
       isActive:
@@ -39,7 +41,7 @@ export const MobileBottomNav: React.FC = () => {
         location.pathname === "/mistakes",
     },
     {
-      title: "Profile",
+      title: t("nav.profile"),
       url: "/profile",
       icon: User,
       isActive: location.pathname.startsWith("/profile"),
@@ -56,7 +58,7 @@ export const MobileBottomNav: React.FC = () => {
         const Icon = item.icon;
         return (
           <Link
-            key={item.title}
+            key={item.url}
             to={item.url}
             className={`flex flex-col items-center justify-center min-w-[56px] py-1 px-2 rounded-xl transition-all ${
               item.isActive
@@ -74,7 +76,7 @@ export const MobileBottomNav: React.FC = () => {
                 <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-[#38B6FF] rounded-full" />
               )}
             </div>
-            <span className="text-[10px] mt-1 tracking-tight leading-none">
+            <span className="text-[10px] mt-1 tracking-tight leading-none truncate max-w-[64px]">
               {item.title}
             </span>
           </Link>

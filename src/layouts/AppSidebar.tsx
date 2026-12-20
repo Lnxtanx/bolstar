@@ -1,6 +1,7 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Home, MessageCircle, BarChart3, User, LogOut, Mic, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { logoutUser, getCurrentUser } from "@/lib/api/auth";
 import { BolStarLogo } from "@/components/BolStarLogo";
 
@@ -12,13 +13,14 @@ interface AppSidebarProps {
 export const AppSidebar: React.FC<AppSidebarProps> = ({ isOpen = false, onClose }) => {
   const location = useLocation();
   const user = getCurrentUser();
+  const { t } = useTranslation();
 
   const navItems = [
-    { title: "Home", url: "/dashboard", icon: Home },
-    { title: "Speak & Practise", url: "/assessment", icon: Mic },
-    { title: "Work Chats", url: "/modules", icon: MessageCircle },
-    { title: "My Progress", url: "/fluency-dashboard", icon: BarChart3 },
-    { title: "Profile", url: "/profile", icon: User },
+    { title: t("nav.home"), url: "/dashboard", icon: Home },
+    { title: t("nav.speakAndPractise"), url: "/assessment", icon: Mic },
+    { title: t("nav.workChats"), url: "/modules", icon: MessageCircle },
+    { title: t("nav.myProgress"), url: "/fluency-dashboard", icon: BarChart3 },
+    { title: t("nav.profile"), url: "/profile", icon: User },
   ];
 
   const renderNavLinks = (isMobile = false) => (
@@ -35,7 +37,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ isOpen = false, onClose 
         const Icon = item.icon;
         return (
           <Link
-            key={item.title}
+            key={item.url}
             to={item.url}
             onClick={() => {
               if (isMobile && onClose) onClose();
@@ -61,8 +63,12 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ isOpen = false, onClose 
           {user?.name ? user.name.charAt(0).toUpperCase() : "B"}
         </div>
         <div className="truncate flex-1 min-w-0">
-          <span className="block text-xs font-bold text-[#0B0F19] truncate">{user?.name || "Learner"}</span>
-          <span className="block text-[10px] text-slate-500 truncate">{user?.email || "learner@bolstar"}</span>
+          <span className="block text-xs font-bold text-[#0B0F19] truncate">
+            {user?.name || t("common.learner")}
+          </span>
+          <span className="block text-[10px] text-slate-500 truncate">
+            {user?.email || "learner@bolstar"}
+          </span>
         </div>
       </div>
 
@@ -70,10 +76,10 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ isOpen = false, onClose 
         type="button"
         onClick={() => logoutUser()}
         className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:text-white bg-rose-50 hover:bg-rose-600 border border-rose-200 hover:border-rose-600 transition-all cursor-pointer active:scale-[0.98]"
-        title="Log Out of your account"
+        title={t("common.logOut")}
       >
         <LogOut className="w-4 h-4 shrink-0" />
-        <span className="tracking-wide">Log Out</span>
+        <span className="tracking-wide">{t("common.logOut")}</span>
       </button>
     </div>
   );
@@ -107,7 +113,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ isOpen = false, onClose 
               <button
                 onClick={onClose}
                 className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-[#0B0F19] hover:bg-slate-100 transition cursor-pointer"
-                title="Close Menu"
+                title={t("nav.closeMenu")}
               >
                 <X className="w-5 h-5" />
               </button>

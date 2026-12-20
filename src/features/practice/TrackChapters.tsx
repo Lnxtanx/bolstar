@@ -23,6 +23,8 @@ import {
   type SavedResumeProfile,
   type EnglishCatalogResponse,
 } from '@/lib/api/voice-sessions'
+import { useTranslation } from 'react-i18next'
+import { resolveUiLanguage } from '@/i18n/languages'
 
 const ICON_MAP: Record<string, React.FC<{ className?: string }>> = {
   Briefcase,
@@ -35,6 +37,7 @@ const ICON_MAP: Record<string, React.FC<{ className?: string }>> = {
 export const TrackChapters: React.FC = () => {
   const { trackKey = '' } = useParams<{ trackKey: string }>()
   const navigate = useNavigate()
+  const { t, i18n } = useTranslation()
 
   const isGigRole = trackKey.startsWith('gig_role_')
   const isGradTrack = trackKey.startsWith('grad_')
@@ -62,10 +65,10 @@ export const TrackChapters: React.FC = () => {
 
   if (loading) {
     return (
-      <DashboardLayout title="Loading Lesson...">
+      <DashboardLayout title={t('trackChapters.loadingTitle')}>
         <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-3">
           <Loader2 className="w-8 h-8 animate-spin text-[#38B6FF]" />
-          <p className="text-sm font-semibold text-slate-500">Loading work moments...</p>
+          <p className="text-sm font-semibold text-slate-500">{t('trackChapters.loading')}</p>
         </div>
       </DashboardLayout>
     )
@@ -77,44 +80,56 @@ export const TrackChapters: React.FC = () => {
   if (isGigRole && catalog) {
     const roleKey = trackKey.slice('gig_role_'.length)
     const role = catalog.gig.roles.find((r) => r.key === roleKey) || catalog.gig.roles[0]
+    const translatedRoleName = t(`curriculum.roles.${role.key}`, { defaultValue: role?.name || '' })
+    const langLabel =
+      catalog.secondLanguage && !/^none|english$/i.test(catalog.secondLanguage)
+        ? resolveUiLanguage(catalog.secondLanguage).nativeLabel
+        : resolveUiLanguage(i18n.language).nativeLabel
     const moments = [
-      { key: 'auto', title: 'Next Recommended Lesson (Core + Job Words)', sentencesCount: 3, preview: catalog.gig.nextPlan.newSentences },
-      { key: 'first_words', title: 'First Words for Any Job', sentencesCount: 6, preview: ['OK, sir.', 'Sorry, sir.'] },
-      { key: 'everyday_replies', title: 'Everyday Replies (Customer Calls)', sentencesCount: 12, preview: ['Please speak slowly.', 'I will call you back.'] },
-      ...(role?.situations || []),
+      { key: 'auto', title: t('trackChapters.nextRecommended'), sentencesCount: 3, preview: catalog.gig.nextPlan.newSentences },
+      { key: 'first_words', title: t('trackChapters.firstWords'), sentencesCount: 6, preview: ['OK, sir.', 'Sorry, sir.'] },
+      { key: 'everyday_replies', title: t('trackChapters.everydayReplies'), sentencesCount: 12, preview: ['Please speak slowly.', 'I will call you back.'] },
+      ...(role?.situations || []).map((s) => ({
+        ...s,
+        title: t(`curriculum.situations.${role.key}_${s.key}`, { defaultValue: s.title }),
+      })),
     ]
 
     return (
-      <DashboardLayout title={role?.name || 'Work English'}>
-        <div className="max-w-3xl mx-auto space-y-6 pb-24 text-[#0B0F19] font-['Plus_Jakarta_Sans','Inter',system-ui,sans-serif]">
+      <DashboardLayout title={translatedRoleName || t('nav.speakAndPractise')}>
+        <div className="max-w-3xl mx-auto space-y-6 pb-24 text-[#0B0F19] font-['Plus_Jakarta_Sans','Inter','Noto_Sans_Devanagari',system-ui,sans-serif]">
           <button
             onClick={() => navigate('/assessment')}
             className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-[#0284C7] transition cursor-pointer"
           >
-            <ArrowLeft className="w-4 h-4" /> Back to Job Roles
+            <ArrowLeft className="w-4 h-4" /> {t('trackChapters.backToRoles')}
           </button>
 
           <div className="bg-white border border-slate-200 p-6 sm:p-7 rounded-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
             <div className="space-y-1.5">
               <span className="text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-[#EBF7FF] text-[#0369A1] border border-[#BAE6FD]">
-                BolStar Work English · ~6 Min
+                {t('trackChapters.badge')}
               </span>
-              <h1 className="text-2xl sm:text-3xl font-black text-[#0B0F19]">{role?.name}</h1>
+              <h1 className="text-2xl sm:text-3xl font-black text-[#0B0F19]">{translatedRoleName}</h1>
               <p className="text-xs sm:text-sm text-slate-600">
-                Key words: {(role?.wordsSample || []).join(', ')} · Explained in {catalog.secondLanguage || 'Hindi'}
+                {t('trackChapters.keyWords')}{' '}
+                <span lang="en" dir="ltr" className="font-semibold text-[#0B0F19]">
+                  {(role?.wordsSample || []).join(', ')}
+                </span>{' '}
+                · {t('trackChapters.explainedIn', { lang: langLabel })}
               </p>
             </div>
             <button
               onClick={() => navigate(`/assessment/gig_role_${role.key}/auto`)}
               className="px-6 h-11 rounded-full bg-[#38B6FF] hover:bg-[#1CA7FA] text-white font-extrabold text-xs flex items-center justify-center gap-2 shrink-0 shadow-md shadow-[#38B6FF]/25 cursor-pointer"
             >
-              <Mic className="w-4 h-4" /> Start Next Lesson
+              <Mic className="w-4 h-4" /> {t('trackChapters.startNext')}
             </button>
           </div>
 
           <div className="space-y-3">
             <div className="text-xs font-extrabold uppercase tracking-wider text-slate-500 px-1">
-              Choose a Work Moment
+              {t('trackChapters.chooseMoment')}
             </div>
             {moments.map((m, idx) => (
               <div
@@ -130,13 +145,13 @@ export const TrackChapters: React.FC = () => {
                     <h3 className="text-base font-extrabold text-[#0B0F19] group-hover:text-[#0284C7] transition-colors">
                       {m.title}
                     </h3>
-                    <p className="text-xs text-slate-500 mt-1">
+                    <p lang="en" dir="ltr" className="text-xs text-slate-500 mt-1">
                       {m.preview?.slice(0, 2).map((p) => `"${p}"`).join(' · ')}
                     </p>
                   </div>
                 </div>
                 <button className="px-5 h-9 rounded-full bg-[#0B0F19] group-hover:bg-[#38B6FF] text-white font-bold text-xs flex items-center justify-center gap-1.5 shrink-0 transition cursor-pointer">
-                  <Play className="w-3.5 h-3.5 fill-current" /> Practice (~6m)
+                  <Play className="w-3.5 h-3.5 fill-current" /> {t('trackChapters.practiceBtn')}
                 </button>
               </div>
             ))}
@@ -271,14 +286,14 @@ export const TrackChapters: React.FC = () => {
   // ============================================================
   if (!legacyTrack) {
     return (
-      <DashboardLayout title="Track Not Found">
+      <DashboardLayout title={t('trackChapters.notFoundTitle')}>
         <div className="text-center py-20 space-y-4">
-          <p className="text-slate-600 font-semibold">Lesson track not found.</p>
+          <p className="text-slate-600 font-semibold">{t('trackChapters.notFoundDesc')}</p>
           <button
             onClick={() => navigate('/assessment')}
             className="px-6 py-2.5 bg-[#38B6FF] text-white font-extrabold rounded-full text-sm cursor-pointer"
           >
-            Go to Job Roles
+            {t('trackChapters.goToRoles')}
           </button>
         </div>
       </DashboardLayout>

@@ -1,9 +1,12 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Check, ChevronLeft, Mail, RefreshCw, Search, Sparkles } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { resendGuestIdCode, signupUser } from "@/lib/api/auth";
 import { SECOND_LANGUAGE_OPTIONS } from "@/lib/languages";
 import { BolStarLogo } from "@/components/BolStarLogo";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { changeUiLanguage } from "@/i18n";
 
 type QuestionType = "text" | "email" | "tel" | "single-choice";
 
@@ -26,75 +29,14 @@ interface ChatMessage {
   id: number;
   sender: "bot" | "user";
   text: string;
+  keyRef?: string;
+  textOverride?: string;
   type?: "error" | "warning" | "success";
 }
 
-const GIG_ROLE_OPTIONS: QuestionOption[] = [
-  { label: "🚕 Driver / Cab", value: "driver" },
-  { label: "📦 Delivery Partner", value: "delivery" },
-  { label: "📞 Telecaller / Support", value: "telecaller" },
-  { label: "🛍️ Store / Retail Staff", value: "store_staff" },
-  { label: "🛠️ Technician", value: "technician" },
-  { label: "💡 Electrician", value: "electrician" },
-  { label: "🔧 Plumber", value: "plumber" },
-  { label: "🛡️ Security Guard", value: "security_guard" },
-  { label: "🍳 Cook / Kitchen", value: "cook" },
-  { label: "🧹 House Help / Cleaning", value: "house_help" },
-  { label: "✂️ Salon / Grooming", value: "salon" },
-  { label: "🤝 Caregiver", value: "caregiver" },
-];
-
-const QUESTIONS: Question[] = [
-  {
-    key: "name",
-    bot: "Welcome to BolStar! 👋\n\nWhat's your name?",
-    required: true,
-    type: "text",
-    placeholder: "Enter your full name...",
-  },
-  {
-    key: "email",
-    bot: "Nice to meet you! 📧\n\nWhat's your email address? We'll send your Guest ID login code here.",
-    required: true,
-    type: "email",
-    placeholder: "you@example.com",
-  },
-  {
-    key: "phone",
-    bot: "Got it! 📱\n\nWhat's your phone number?",
-    required: true,
-    type: "tel",
-    placeholder: "+91 98765 43210",
-  },
-  {
-    key: "gig_role",
-    bot: "Great! 💼\n\nWhich type of work do you want to practise English for?",
-    required: true,
-    type: "single-choice",
-    options: GIG_ROLE_OPTIONS,
-  },
-  {
-    key: "fluencyLevel",
-    bot: "How comfortable are you with English today? (We adjust tutor speed to match.)",
-    required: true,
-    type: "single-choice",
-    options: [
-      { label: "Basic (Slow & clear 0.8x pace)", value: "Elementary" },
-      { label: "Intermediate (Steady 0.9x pace)", value: "Intermediate" },
-      { label: "Advanced (Natural pace)", value: "Advanced" },
-    ],
-  },
-  {
-    key: "second_language",
-    bot: "One last thing! 🌍\n\nWhich language should your BolStar coach use to explain words and meanings?",
-    required: true,
-    type: "single-choice",
-    options: SECOND_LANGUAGE_OPTIONS,
-  },
-];
-
 export const Signup: React.FC = () => {
   const navigate = useNavigate();
+  const { t, i18n } = useTranslation();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [formData, setFormData] = useState<Record<string, string>>({});
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -116,14 +58,79 @@ export const Signup: React.FC = () => {
   const msgIdRef = useRef(1);
   const nextMsgId = () => msgIdRef.current++;
 
-  const currentQuestion = QUESTIONS[currentIndex] || null;
+  const questions: Question[] = useMemo(
+    () => [
+      {
+        key: "name",
+        bot: t("signup.qName"),
+        required: true,
+        type: "text",
+        placeholder: t("signup.pName"),
+      },
+      {
+        key: "email",
+        bot: t("signup.qEmail"),
+        required: true,
+        type: "email",
+        placeholder: t("signup.pEmail"),
+      },
+      {
+        key: "phone",
+        bot: t("signup.qPhone"),
+        required: true,
+        type: "tel",
+        placeholder: t("signup.pPhone"),
+      },
+      {
+        key: "gig_role",
+        bot: t("signup.qJob"),
+        required: true,
+        type: "single-choice",
+        options: [
+          { label: t("signup.roles.driver"), value: "driver" },
+          { label: t("signup.roles.delivery"), value: "delivery" },
+          { label: t("signup.roles.telecaller"), value: "telecaller" },
+          { label: t("signup.roles.store_staff"), value: "store_staff" },
+          { label: t("signup.roles.technician"), value: "technician" },
+          { label: t("signup.roles.electrician"), value: "electrician" },
+          { label: t("signup.roles.plumber"), value: "plumber" },
+          { label: t("signup.roles.security_guard"), value: "security_guard" },
+          { label: t("signup.roles.cook"), value: "cook" },
+          { label: t("signup.roles.house_help"), value: "house_help" },
+          { label: t("signup.roles.salon"), value: "salon" },
+          { label: t("signup.roles.caregiver"), value: "caregiver" },
+        ],
+      },
+      {
+        key: "fluencyLevel",
+        bot: t("signup.qLevel"),
+        required: true,
+        type: "single-choice",
+        options: [
+          { label: t("signup.levels.basic"), value: "Elementary" },
+          { label: t("signup.levels.intermediate"), value: "Intermediate" },
+          { label: t("signup.levels.advanced"), value: "Advanced" },
+        ],
+      },
+      {
+        key: "second_language",
+        bot: t("signup.qLang"),
+        required: true,
+        type: "single-choice",
+        options: SECOND_LANGUAGE_OPTIONS,
+      },
+    ],
+    [t, i18n.language]
+  );
+
+  const currentQuestion = questions[currentIndex] || null;
 
   useEffect(() => {
     setOptionFilter("");
   }, [currentIndex]);
 
   useEffect(() => {
-    setMessages([{ id: nextMsgId(), sender: "bot", text: QUESTIONS[0].bot }]);
+    setMessages([{ id: nextMsgId(), sender: "bot", text: t("signup.qName"), keyRef: "signup.qName" }]);
   }, []);
 
   useEffect(() => {
@@ -133,16 +140,29 @@ export const Signup: React.FC = () => {
   const addMessage = (message: ChatMessage) => setMessages((prev) => [...prev, message]);
 
   const showNextQuestion = (nextIndex: number, latestFormData?: Record<string, string>) => {
-    if (nextIndex >= QUESTIONS.length) {
+    if (nextIndex >= questions.length) {
       submitSignup(latestFormData ?? formData);
       return;
     }
 
+    const qKeyMap = [
+      "signup.qName",
+      "signup.qEmail",
+      "signup.qPhone",
+      "signup.qJob",
+      "signup.qLevel",
+      "signup.qLang",
+    ];
     setCurrentIndex(nextIndex);
     setIsTyping(true);
     setTimeout(() => {
       setIsTyping(false);
-      addMessage({ id: nextMsgId(), sender: "bot", text: QUESTIONS[nextIndex].bot });
+      addMessage({
+        id: nextMsgId(),
+        sender: "bot",
+        text: questions[nextIndex].bot,
+        keyRef: qKeyMap[nextIndex],
+      });
       inputRef.current?.focus();
     }, 350);
   };
@@ -153,7 +173,7 @@ export const Signup: React.FC = () => {
 
     const trimmed = inputValue.trim();
     if (!trimmed && currentQuestion.required) {
-      setError("Please provide an answer before proceeding.");
+      setError(t("signup.answerRequired"));
       return;
     }
 
@@ -163,7 +183,7 @@ export const Signup: React.FC = () => {
     if (currentQuestion.key === "email") {
       const normalizedEmail = trimmed.toLowerCase();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(normalizedEmail) || normalizedEmail.length > 100) {
-        setError("Please enter a valid email address (for example, name@example.com).");
+        setError(t("signup.invalidEmail"));
         return;
       }
       storedValue = normalizedEmail;
@@ -171,7 +191,7 @@ export const Signup: React.FC = () => {
     } else if (currentQuestion.key === "phone") {
       const normalizedPhone = trimmed.replace(/[\s\-().]+/g, "").replace(/^00/, "+");
       if (!/^\+?\d{10,15}$/.test(normalizedPhone)) {
-        setError("Please enter a valid phone number (10 to 15 digits).");
+        setError(t("signup.invalidPhone"));
         return;
       }
       storedValue = normalizedPhone;
@@ -190,12 +210,17 @@ export const Signup: React.FC = () => {
     showNextQuestion(currentIndex + 1, nextFormData);
   };
 
-  const handleOptionSelect = (option: QuestionOption) => {
+  const handleOptionSelect = async (option: QuestionOption) => {
     if (!currentQuestion || isLoading || isTyping) return;
     setError("");
     addMessage({ id: nextMsgId(), sender: "user", text: option.label });
     const nextFormData = { ...formData, [currentQuestion.key]: option.value };
     setFormData(nextFormData);
+
+    if (currentQuestion.key === "second_language") {
+      await changeUiLanguage(option.value === "None" ? "en" : option.value, { syncBackend: false });
+    }
+
     showNextQuestion(currentIndex + 1, nextFormData);
   };
 
@@ -205,10 +230,10 @@ export const Signup: React.FC = () => {
     setIsTyping(true);
     setSubmitFailed(false);
     setError("");
-    addMessage({ id: nextMsgId(), sender: "bot", text: "Setting up your BolStar account..." });
+    addMessage({ id: nextMsgId(), sender: "bot", text: t("signup.settingUp"), keyRef: "signup.settingUp" });
 
     const payload = {
-      name: data.name || "Learner",
+      name: data.name || t("common.learner"),
       email: data.email || "",
       phone: data.phone || "",
       course_track: "gig" as const,
@@ -230,21 +255,13 @@ export const Signup: React.FC = () => {
       setEmailSent(didSendEmail);
       setEmailNotice(
         didSendEmail
-          ? `We've also sent your Guest ID to ${payload.email}.`
-          : result.emailError || "Could not send email right now, please copy and save your Guest ID above."
+          ? t("signup.emailedNotice", { email: payload.email })
+          : result.emailError || t("signup.fallbackNotice")
       );
       setHasCompleted(true);
       setIsTyping(false);
 
-      addMessage({ id: nextMsgId(), sender: "bot", text: "🎉 You're all set!", type: "success" });
-      addMessage({
-        id: nextMsgId(),
-        sender: "bot",
-        text: didSendEmail
-          ? `Your Guest ID is:\n\n**${guestId}**\n\nWe emailed a copy to **${payload.email}**. Save this ID to log in anytime!`
-          : `Your Guest ID is:\n\n**${guestId}**\n\nSave this ID (or use your email/phone) to log in next time.`,
-        type: "success",
-      });
+      addMessage({ id: nextMsgId(), sender: "bot", text: t("signup.allSet"), keyRef: "signup.allSet", type: "success" });
     } catch (err: any) {
       const message = err?.message || "Signup failed. Please try again.";
       setSubmitFailed(true);
@@ -267,7 +284,7 @@ export const Signup: React.FC = () => {
     setSignupToken("");
     setEmailSent(false);
     setEmailNotice("");
-    setMessages([{ id: nextMsgId(), sender: "bot", text: QUESTIONS[0].bot }]);
+    setMessages([{ id: nextMsgId(), sender: "bot", text: t("signup.qName"), keyRef: "signup.qName" }]);
   };
 
   const handleResendEmail = async () => {
@@ -276,7 +293,7 @@ export const Signup: React.FC = () => {
     try {
       const res = await resendGuestIdCode(signupToken);
       setEmailSent(Boolean(res.emailSent));
-      setEmailNotice(`Guest ID email resent to ${res.email || formData.email}!`);
+      setEmailNotice(t("signup.resentNotice", { email: res.email || formData.email }));
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Failed to resend email.";
       setEmailNotice(message);
@@ -298,61 +315,53 @@ export const Signup: React.FC = () => {
       currentQuestion.type === "tel");
 
   return (
-    <div className="fixed inset-0 bolstar-surface text-[#0B0F19] flex flex-col font-['Plus_Jakarta_Sans','Inter',system-ui,sans-serif]">
-      {/* Header */}
-      <header className="shrink-0 flex items-center justify-between px-4 sm:px-6 py-3 border-b border-slate-200 bg-white/95 backdrop-blur-md z-50">
+    <div className="fixed inset-0 bolstar-surface text-[#0B0F19] flex flex-col font-['Plus_Jakarta_Sans','Inter','Noto_Sans_Devanagari',system-ui,sans-serif]">
+      <header className="shrink-0 flex items-center justify-between px-4 sm:px-6 py-3 border-b border-slate-200 bg-white/95 backdrop-blur-md z-50 gap-2">
         <button
           onClick={() => navigate("/")}
-          className="flex items-center gap-1.5 text-slate-600 hover:text-[#0B0F19] transition-colors cursor-pointer"
+          className="flex items-center gap-1.5 text-slate-600 hover:text-[#0B0F19] transition-colors cursor-pointer shrink-0"
         >
           <ChevronLeft className="w-5 h-5" />
-          <span className="text-sm font-semibold hidden sm:inline">Back to Home</span>
+          <span className="text-sm font-semibold hidden sm:inline">{t("common.backToHome")}</span>
         </button>
 
-        <Link to="/" aria-label="BolStar Home">
+        <Link to="/" aria-label="BolStar Home" className="shrink-0">
           <BolStarLogo size="sm" />
         </Link>
 
-        <Link to="/" className="text-xs sm:text-sm font-extrabold text-[#0284C7] hover:underline">
-          Log in
-        </Link>
+        <div className="flex items-center gap-2 shrink-0">
+          <LanguageSwitcher compact syncBackend={false} />
+          <Link to="/" className="text-xs sm:text-sm font-extrabold text-[#0284C7] hover:underline whitespace-nowrap">
+            {t("signup.logIn")}
+          </Link>
+        </div>
       </header>
 
-      {/* Chat Messages */}
       <div className="flex-1 overflow-y-auto px-4 py-6">
         <div className="max-w-2xl mx-auto space-y-4">
-          {messages.map((msg) => (
-            <div
-              key={msg.id}
-              className={`flex ${msg.sender === "bot" ? "justify-start" : "justify-end"}`}
-            >
+          {messages.map((msg) => {
+            const displayText = msg.keyRef ? t(msg.keyRef, { defaultValue: msg.text }) : msg.text;
+            return (
               <div
-                className={`max-w-[90%] sm:max-w-[80%] ${
-                  msg.sender === "bot"
-                    ? msg.type === "error"
-                      ? "bg-rose-50 text-rose-800 border border-rose-200 shadow-xs rounded-2xl rounded-bl-xs px-4 py-3"
-                      : "bg-white text-[#0B0F19] border border-slate-200 shadow-xs rounded-2xl rounded-bl-xs px-4 py-3"
-                    : "bg-[#0B0F19] text-white rounded-2xl rounded-br-xs px-4 py-3 shadow-sm"
-                }`}
+                key={msg.id}
+                className={`flex ${msg.sender === "bot" ? "justify-start" : "justify-end"}`}
               >
-                <p className="text-sm sm:text-base leading-relaxed whitespace-pre-wrap">
-                  {msg.text.includes("**") ? (
-                    msg.text.split("**").map((part, i) =>
-                      i % 2 === 1 ? (
-                        <strong key={i} className="font-extrabold text-[#0284C7]">
-                          {part}
-                        </strong>
-                      ) : (
-                        <span key={i}>{part}</span>
-                      )
-                    )
-                  ) : (
-                    msg.text
-                  )}
-                </p>
+                <div
+                  className={`max-w-[90%] sm:max-w-[80%] ${
+                    msg.sender === "bot"
+                      ? msg.type === "error"
+                        ? "bg-rose-50 text-rose-800 border border-rose-200 shadow-xs rounded-2xl rounded-bl-xs px-4 py-3"
+                        : "bg-white text-[#0B0F19] border border-slate-200 shadow-xs rounded-2xl rounded-bl-xs px-4 py-3"
+                      : "bg-[#0B0F19] text-white rounded-2xl rounded-br-xs px-4 py-3 shadow-sm"
+                  }`}
+                >
+                  <p className="text-sm sm:text-base leading-relaxed whitespace-pre-wrap">
+                    {displayText}
+                  </p>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
 
           {isTyping && (
             <div className="flex items-center gap-1.5 text-slate-400 pl-2">
@@ -370,9 +379,9 @@ export const Signup: React.FC = () => {
                 </div>
                 <div className="space-y-1">
                   <p className="text-xs font-extrabold text-slate-500 uppercase tracking-wider">
-                    Your Registered User ID
+                    {t("signup.yourUserId")}
                   </p>
-                  <p className="text-3xl font-black text-[#0284C7] tracking-tight break-all">
+                  <p dir="ltr" className="text-3xl font-black text-[#0284C7] tracking-tight break-all">
                     {generatedGuestId}
                   </p>
                 </div>
@@ -386,7 +395,7 @@ export const Signup: React.FC = () => {
                     ) : (
                       <Sparkles className="w-4 h-4 text-[#38B6FF]" />
                     )}
-                    <span>{copiedId ? "Copied!" : "Copy ID"}</span>
+                    <span>{copiedId ? t("signup.copied") : t("signup.copyId")}</span>
                   </button>
                 </div>
 
@@ -399,7 +408,7 @@ export const Signup: React.FC = () => {
                 >
                   <span className="inline-flex items-center gap-1.5 font-medium">
                     <Mail className="w-4 h-4 shrink-0" />
-                    <span>{emailNotice || `Saved for ${formData.email}`}</span>
+                    <span>{emailNotice || formData.email}</span>
                   </span>
                   {signupToken && (
                     <button
@@ -409,20 +418,20 @@ export const Signup: React.FC = () => {
                       className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0284C7] underline hover:no-underline disabled:opacity-50 cursor-pointer"
                     >
                       <RefreshCw className={`w-3 h-3 ${isResendingEmail ? "animate-spin" : ""}`} />
-                      <span>{isResendingEmail ? "Sending..." : "Resend Guest ID email"}</span>
+                      <span>{isResendingEmail ? t("signup.resending") : t("signup.resendBtn")}</span>
                     </button>
                   )}
                 </div>
 
                 <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                  Sign in anytime with your Guest ID, email, or phone number.
+                  {t("signup.saveHint")}
                 </p>
                 <div className="pt-2">
                   <button
                     onClick={() => navigate("/dashboard")}
                     className="w-full py-3.5 bg-[#0B0F19] hover:bg-slate-800 text-white rounded-2xl font-extrabold text-sm shadow-md flex items-center justify-center gap-2 transition active:scale-[0.98] cursor-pointer"
                   >
-                    <span>Start Practicing Now</span>
+                    <span>{t("signup.startPracticing")}</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
@@ -434,7 +443,6 @@ export const Signup: React.FC = () => {
         </div>
       </div>
 
-      {/* Input Options */}
       {!hasCompleted && currentQuestion && (
         <div className="shrink-0 border-t border-slate-200 bg-white">
           <div className="max-w-2xl mx-auto px-4 py-4">
@@ -448,17 +456,17 @@ export const Signup: React.FC = () => {
                       onClick={() => submitSignup()}
                       className="underline hover:no-underline cursor-pointer"
                     >
-                      Try again
+                      {t("signup.tryAgain")}
                     </button>
                     <button
                       type="button"
                       onClick={handleRestartSignup}
                       className="underline hover:no-underline cursor-pointer"
                     >
-                      Start over
+                      {t("signup.startOver")}
                     </button>
                     <Link to="/" className="underline hover:no-underline">
-                      Sign in
+                      {t("landing.signIn")}
                     </Link>
                   </div>
                 )}
@@ -492,7 +500,7 @@ export const Signup: React.FC = () => {
                     setInputValue(e.target.value);
                     if (error) setError("");
                   }}
-                  placeholder={currentQuestion.placeholder || "Type your answer..."}
+                  placeholder={currentQuestion.placeholder || "..."}
                   className="flex-1 h-12 rounded-2xl border border-slate-200 bg-[#FFFEFA] px-4 text-[#0B0F19] placeholder-slate-400 focus:outline-none focus:border-[#38B6FF] focus:bg-white text-sm font-medium transition"
                   disabled={isLoading || isTyping}
                   autoFocus
@@ -516,8 +524,8 @@ export const Signup: React.FC = () => {
                     type="text"
                     value={optionFilter}
                     onChange={(e) => setOptionFilter(e.target.value)}
-                    placeholder="Filter Indian or other languages..."
-                    aria-label="Filter languages"
+                    placeholder={t("signup.filterLangs")}
+                    aria-label={t("signup.filterLangs")}
                     className="w-full h-9 rounded-full border border-slate-200 bg-[#FFFEFA] pl-9 pr-3 text-xs text-[#0B0F19] placeholder-slate-400 focus:outline-none focus:border-[#38B6FF]"
                   />
                 </div>
@@ -535,7 +543,9 @@ export const Signup: React.FC = () => {
                     return (
                       <div key={groupKey} className="space-y-1.5">
                         <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 text-center">
-                          {groupKey === "indian" ? "Indian Languages" : "Other Global Languages"}
+                          {groupKey === "indian"
+                            ? t("signup.indianLanguages")
+                            : t("signup.otherLanguages")}
                         </p>
                         <div className="flex flex-wrap gap-2 justify-center">
                           {groupOptions.map((opt) => (
@@ -573,9 +583,8 @@ export const Signup: React.FC = () => {
               )
             )}
 
-            {/* Progress indicator */}
             <div className="mt-4 flex justify-center gap-1.5">
-              {QUESTIONS.map((_, idx) => (
+              {questions.map((_, idx) => (
                 <div
                   key={idx}
                   className={`h-1.5 rounded-full transition-all ${

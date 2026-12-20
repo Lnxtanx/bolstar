@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useSearchParams, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { DashboardLayout } from "@/layouts/DashboardLayout";
 import { fetchSubjectChapters } from "@/lib/api/modules";
 import { BookOpen, Clock, ChevronRight, Loader2, Play, ArrowLeft } from "lucide-react";
@@ -41,6 +42,7 @@ interface SubjectData {
 }
 
 export const SubjectChapters: React.FC = () => {
+  const { t } = useTranslation();
   const { subjectId: routeSubjectId } = useParams<{ subjectId: string }>();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -71,24 +73,24 @@ export const SubjectChapters: React.FC = () => {
 
   if (loading) {
     return (
-      <DashboardLayout title="Loading Chapters...">
+      <DashboardLayout title={t("common.loading")}>
         <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-3">
           <Loader2 className="w-8 h-8 animate-spin text-[#38B6FF]" />
-          <p className="text-sm font-semibold text-slate-500">Fetching BolStar Chapters & Topics...</p>
+          <p className="text-sm font-semibold text-slate-500">{t("workChats.loading")}</p>
         </div>
       </DashboardLayout>
     );
   }
 
   return (
-    <DashboardLayout title={subject?.title || "English Chapters"}>
+    <DashboardLayout title={subject?.title || t("workChats.heading")}>
       <div className="max-w-3xl mx-auto space-y-6 pb-24 text-[#0B0F19] font-['Plus_Jakarta_Sans','Inter',system-ui,sans-serif]">
         <div>
           <button
             onClick={() => navigate("/modules")}
             className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-[#0284C7] transition cursor-pointer"
           >
-            <ArrowLeft className="w-4 h-4" /> Back to Work Chats
+            <ArrowLeft className="w-4 h-4" /> {t("workChats.allChats")}
           </button>
         </div>
 
@@ -106,14 +108,14 @@ export const SubjectChapters: React.FC = () => {
             {subject?.title || "English Learning Track"}
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 font-normal max-w-2xl leading-relaxed">
-            {subject?.description || "Master conversational scenarios with live AI feedback."}
+            {subject?.description || t("workChats.subtitle")}
           </p>
         </div>
 
         <div className="space-y-4">
           <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-slate-500 px-1">
             <span className="text-sm">📖</span>
-            <span>Chapters & Topics</span>
+            <span>{t("workChats.heading")}</span>
           </div>
 
           {chapters.length === 0 ? (
@@ -192,7 +194,7 @@ export const SubjectChapters: React.FC = () => {
 
                         <div className="pt-4">
                           <button className="w-full py-2.5 px-4 rounded-full text-xs font-extrabold flex items-center justify-center gap-2 shadow-xs transition-all bg-[#EBF7FF] group-hover:bg-[#38B6FF] text-[#0369A1] group-hover:text-white border border-[#BAE6FD] group-hover:border-[#38B6FF] cursor-pointer">
-                            <Play className="w-3.5 h-3.5 fill-current" /> {sc.is_completed ? "Review Completed Session" : "Start AI Practice Session"}
+                            <Play className="w-3.5 h-3.5 fill-current" /> {sc.is_completed ? t("workChats.practiceAgain") : t("workChats.practiseInChat")}
                           </button>
                         </div>
                       </div>

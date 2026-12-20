@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { DashboardLayout } from "@/layouts/DashboardLayout";
-import { Send, Loader2, Sparkles, MessageCircle, Volume2, VolumeX, Mic, MicOff } from "lucide-react";
+import { Send, Loader2, Sparkles, Volume2, VolumeX, Mic, MicOff } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { fetchWithAuth } from "@/lib/api/interceptors";
 import FormattedMessage from "@/components/FormattedMessage";
 
@@ -11,14 +12,9 @@ interface ChatMessage {
   created_at?: string;
 }
 
-const STARTER_PROMPTS = [
-  "How do I politely say 'Wait for 5 minutes' to a customer?",
-  "What is the difference between 'Wait' and 'Please hold on'?",
-  "Teach me 5 polite English sentences for delivery and directions",
-  "How do I say 'Sorry, I am stuck in traffic' in simple English?"
-];
-
 export const GeneralTutorChat: React.FC = () => {
+  const { t } = useTranslation();
+  const starterPrompts = (t("workChats.starters", { returnObjects: true }) as string[]) || [];
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -115,9 +111,8 @@ export const GeneralTutorChat: React.FC = () => {
   };
 
   return (
-    <DashboardLayout title="Chat with BolStar" hideBottomNav={true} mainClassName="flex-1 flex flex-col min-h-0 p-0 overflow-hidden bg-[#FFFEFA]">
-      <div className="flex-1 flex flex-col min-h-0 bg-[#FFFEFA] text-[#0B0F19] font-['Plus_Jakarta_Sans','Inter',system-ui,sans-serif]">
-        {/* Messages Container */}
+    <DashboardLayout title={t("workChats.chatTitle")} hideBottomNav={true} mainClassName="flex-1 flex flex-col min-h-0 p-0 overflow-hidden bg-[#FFFEFA]">
+      <div className="flex-1 flex flex-col min-h-0 bg-[#FFFEFA] text-[#0B0F19] font-['Plus_Jakarta_Sans','Inter','Noto_Sans_Devanagari',system-ui,sans-serif]">
         <div className="flex-1 overflow-y-auto px-3 sm:px-4 py-4 sm:py-6">
           <div className="max-w-3xl mx-auto">
             {messages.length === 0 ? (
@@ -126,15 +121,14 @@ export const GeneralTutorChat: React.FC = () => {
                   <Sparkles className="w-6 h-6" />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-base sm:text-lg font-black text-[#0B0F19]">How can BolStar help your English today?</h3>
+                  <h3 className="text-base sm:text-lg font-black text-[#0B0F19]">{t("workChats.chatHeading")}</h3>
                   <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto">
-                    Ask any question, translate a message, or practise polite sentences for work.
+                    {t("workChats.chatSubheading")}
                   </p>
                 </div>
 
-                {/* Quick Prompts */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-w-xl mx-auto pt-2 sm:pt-4 text-left">
-                  {STARTER_PROMPTS.map((prompt, idx) => (
+                  {starterPrompts.map((prompt, idx) => (
                     <button
                       key={idx}
                       onClick={() => handleSend(prompt)}
@@ -175,7 +169,7 @@ export const GeneralTutorChat: React.FC = () => {
                           className="flex items-center gap-1 text-[11px] font-bold text-[#0284C7] hover:text-[#38B6FF] transition cursor-pointer pt-1"
                         >
                           <Volume2 className="w-3.5 h-3.5" />
-                          <span>Listen</span>
+                          <span>{t("common.listen")}</span>
                         </button>
                       </>
                     )}
@@ -224,7 +218,7 @@ export const GeneralTutorChat: React.FC = () => {
                     handleSend();
                   }
                 }}
-                placeholder="Ask any question or chat in English..."
+                placeholder={t("workChats.inputPlaceholder")}
                 disabled={sending || loading}
                 className="flex-1 min-h-[44px] sm:min-h-[48px] max-h-[160px] resize-none overflow-y-auto rounded-xl sm:rounded-2xl border border-slate-200 bg-[#FFFEFA] px-3 sm:px-4 py-2.5 sm:py-3 text-[#0B0F19] text-xs sm:text-sm font-medium placeholder-slate-400 focus:outline-none focus:border-[#38B6FF] focus:bg-white transition leading-relaxed"
                 autoFocus

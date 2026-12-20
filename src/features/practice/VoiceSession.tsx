@@ -14,6 +14,7 @@ import { createVoiceSession, getSavedResume, type VoiceSession, type SavedResume
 import { loginUser } from '@/lib/api/auth'
 import { getTrack, getChapter } from '@/lib/course-catalog'
 import { useVoiceSession } from './hooks/useVoiceSession'
+import { useTranslation } from 'react-i18next'
 
 // ============================================================
 // Zero-Render Hardware-Accelerated Waveform Visualizer
@@ -96,6 +97,7 @@ const WaveformVisualizer: React.FC<WaveformVisualizerProps> = ({
 export const VoiceSessionView: React.FC = () => {
   const { trackKey, chapterKey } = useParams<{ trackKey: string; chapterKey: string }>()
   const navigate = useNavigate()
+  const { t } = useTranslation()
 
   const trackKeyClean = trackKey || ''
   const isGigSession = trackKeyClean === 'gig' || trackKeyClean.startsWith('gig_')
@@ -105,11 +107,10 @@ export const VoiceSessionView: React.FC = () => {
   const track = getTrack(trackKeyClean)
   const chapter = getChapter(trackKeyClean, chapterKey || '')
 
+  const gigRoleKey = trackKeyClean.startsWith('gig_role_') ? trackKeyClean.slice('gig_role_'.length) : ''
   const sessionTitle = isGigSession
-    ? `Work English · ${trackKeyClean.replace('gig_role_', '').replace(/_/g, ' ')}`
-    : isGradSession
-      ? `Graduate Coaching · ${trackKeyClean.replace('grad_', '').replace(/_/g, ' ')}`
-      : chapter?.title || track?.name || 'Live Voice Practice'
+    ? (gigRoleKey ? t(`curriculum.roles.${gigRoleKey}`, { defaultValue: gigRoleKey.replace(/_/g, ' ') }) : t('voiceSession.fallbackTitle'))
+    : chapter?.title || track?.name || t('voiceSession.fallbackTitle')
 
   const [session, setSession] = useState<VoiceSession | null>(null)
   const [isInitializing, setIsInitializing] = useState(true)
@@ -220,7 +221,7 @@ export const VoiceSessionView: React.FC = () => {
 
   return (
     <DashboardLayout
-      title={track?.name || 'BolStar Voice Practice'}
+      title={track?.name || t('voiceSession.fallbackTitle')}
       hideBottomNav={true}
       mainClassName="flex-1 p-2 sm:p-4 md:p-6 flex flex-col justify-between overflow-x-hidden overflow-y-auto bg-[#FFFEFA]"
     >
@@ -239,7 +240,7 @@ export const VoiceSessionView: React.FC = () => {
           <button
             onClick={() => navigate(`/assessment/${trackKey || ''}`)}
             className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white hover:bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-600 hover:text-[#0B0F19] transition cursor-pointer shadow-xs"
-            title="Leave Session"
+            title={t('voiceSession.leaveSession')}
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
@@ -257,7 +258,7 @@ export const VoiceSessionView: React.FC = () => {
                 ? 'bg-[#EBF7FF] border-[#38B6FF] text-[#0284C7]'
                 : 'bg-white border-slate-200 text-slate-500 hover:text-[#0B0F19]'
             }`}
-            title="Toggle Subtitles"
+            title={t('voiceSession.toggleSubtitles')}
           >
             <MessageSquare className="w-4 h-4" />
           </button>
@@ -313,14 +314,14 @@ export const VoiceSessionView: React.FC = () => {
               />
               <span className="text-[#0B0F19]">
                 {isInitializing || voice.connectionStatus === 'connecting'
-                  ? 'Connecting to BolStar...'
+                  ? t('voiceSession.connecting')
                   : voice.sessionCompleted || voice.isDrainingAudio
-                  ? 'BolStar is wrapping up practice...'
+                  ? t('voiceSession.wrappingUp')
                   : voice.isAiSpeaking
-                  ? 'BolStar is speaking...'
+                  ? t('voiceSession.aiSpeaking')
                   : voice.isUserSpeaking
-                  ? 'Listening to you...'
-                  : 'BolStar is listening'}
+                  ? t('voiceSession.userSpeaking')
+                  : t('voiceSession.listening')}
               </span>
             </div>
           </div>
@@ -330,20 +331,20 @@ export const VoiceSessionView: React.FC = () => {
               <div className="min-h-[64px] max-h-32 sm:max-h-36 overflow-y-auto bg-white border border-[#BAE6FD] rounded-2xl px-4 py-3 shadow-xs">
                 <div className="flex items-center gap-1.5 mb-1.5">
                   <span className={`w-2 h-2 rounded-full shrink-0 ${voice.isAiSpeaking ? 'bg-[#38B6FF] animate-pulse' : 'bg-slate-300'}`} />
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#0284C7]">BolStar</span>
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#0284C7]">{t('voiceSession.aiName')}</span>
                 </div>
                 <p className="text-xs sm:text-sm font-semibold text-[#0B0F19] leading-snug break-words">
-                  {voice.aiTranscript || 'Preparing your practice...'}
+                  {voice.aiTranscript || t('voiceSession.preparing')}
                 </p>
               </div>
 
               <div className="min-h-[64px] max-h-32 sm:max-h-36 overflow-y-auto bg-white border border-slate-200 rounded-2xl px-4 py-3 shadow-xs">
                 <div className="flex items-center gap-1.5 mb-1.5">
                   <span className={`w-2 h-2 rounded-full shrink-0 ${voice.isUserSpeaking ? 'bg-[#0B0F19] animate-pulse' : 'bg-slate-300'}`} />
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-600">You</span>
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-600">{t('voiceSession.youName')}</span>
                 </div>
                 <p className="text-xs sm:text-sm font-semibold text-slate-700 leading-snug break-words">
-                  {voice.userTranscript || 'Start speaking...'}
+                  {voice.userTranscript || t('voiceSession.startSpeaking')}
                 </p>
               </div>
             </div>
@@ -357,7 +358,7 @@ export const VoiceSessionView: React.FC = () => {
             className="px-8 h-12 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-extrabold text-xs rounded-full flex items-center justify-center gap-2 shadow-lg shadow-rose-600/20 transition-all cursor-pointer select-none"
           >
             <PhoneOff className="w-4 h-4" />
-            <span>Finish Practice</span>
+            <span>{t('voiceSession.finishPractice')}</span>
           </button>
         </div>
       </div>
