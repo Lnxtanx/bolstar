@@ -89,7 +89,7 @@
   },
   "signup": {
     "logIn": "Log in",
-    "qName": "Welcome to BolStar! 👋\n\nWhat's your name?",
+    "qName": "Great! 😊\n\nWhat's your name?",
     "pName": "Enter your full name...",
     "qEmail": "Nice to meet you! 📧\n\nWhat's your email address? We'll send your Guest ID login code here.",
     "pEmail": "you@example.com",
@@ -97,7 +97,7 @@
     "pPhone": "+91 98765 43210",
     "qJob": "Great! 💼\n\nWhich type of work do you want to practise English for?",
     "qLevel": "How comfortable are you with English today? (We adjust tutor speed to match.)",
-    "qLang": "One last thing! 🌍\n\nWhich language should your BolStar app & coach use?",
+    "qLang": "Welcome to BolStar! 👋\n\nFirst, select your language for the app and coach (you'll still learn to speak English).",
     "filterLangs": "Filter Indian or other languages...",
     "indianLanguages": "Indian Languages",
     "otherLanguages": "Other Global Languages",

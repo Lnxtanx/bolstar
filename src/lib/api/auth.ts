@@ -1,4 +1,5 @@
 import { fetchWithAuth } from "./interceptors";
+import { changeUiLanguage } from "@/i18n";
 
 /**
  * Offline/demo login is opt-in only. Previously a failed network request silently
@@ -62,6 +63,13 @@ export async function loginUser(emailOrPhone: string): Promise<AuthResponse> {
 
     localStorage.setItem("cloop_token", token);
     localStorage.setItem("cloop_user", JSON.stringify(user));
+
+    if (user.second_language) {
+      await changeUiLanguage(
+        user.second_language === "None" ? "en" : user.second_language,
+        { syncBackend: false }
+      ).catch(() => {});
+    }
 
     return { token, user };
   } catch (err: any) {

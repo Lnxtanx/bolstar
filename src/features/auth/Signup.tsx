@@ -61,6 +61,13 @@ export const Signup: React.FC = () => {
   const questions: Question[] = useMemo(
     () => [
       {
+        key: "second_language",
+        bot: t("signup.qLang"),
+        required: true,
+        type: "single-choice",
+        options: SECOND_LANGUAGE_OPTIONS,
+      },
+      {
         key: "name",
         bot: t("signup.qName"),
         required: true,
@@ -112,13 +119,6 @@ export const Signup: React.FC = () => {
           { label: t("signup.levels.advanced"), value: "Advanced" },
         ],
       },
-      {
-        key: "second_language",
-        bot: t("signup.qLang"),
-        required: true,
-        type: "single-choice",
-        options: SECOND_LANGUAGE_OPTIONS,
-      },
     ],
     [t, i18n.language]
   );
@@ -130,7 +130,7 @@ export const Signup: React.FC = () => {
   }, [currentIndex]);
 
   useEffect(() => {
-    setMessages([{ id: nextMsgId(), sender: "bot", text: t("signup.qName"), keyRef: "signup.qName" }]);
+    setMessages([{ id: nextMsgId(), sender: "bot", text: t("signup.qLang"), keyRef: "signup.qLang" }]);
   }, []);
 
   useEffect(() => {
@@ -146,12 +146,12 @@ export const Signup: React.FC = () => {
     }
 
     const qKeyMap = [
+      "signup.qLang",
       "signup.qName",
       "signup.qEmail",
       "signup.qPhone",
       "signup.qJob",
       "signup.qLevel",
-      "signup.qLang",
     ];
     setCurrentIndex(nextIndex);
     setIsTyping(true);
@@ -284,7 +284,7 @@ export const Signup: React.FC = () => {
     setSignupToken("");
     setEmailSent(false);
     setEmailNotice("");
-    setMessages([{ id: nextMsgId(), sender: "bot", text: t("signup.qName"), keyRef: "signup.qName" }]);
+    setMessages([{ id: nextMsgId(), sender: "bot", text: t("signup.qLang"), keyRef: "signup.qLang" }]);
   };
 
   const handleResendEmail = async () => {

@@ -7,6 +7,7 @@ import { fetchWithAuth } from "@/lib/api/interceptors";
 export const UI_LANG_STORAGE_KEY = "bolstar_ui_lang";
 
 const localeLoaders: Record<Exclude<UiLanguageCode, "en">, () => Promise<{ default: Record<string, unknown> }>> = {
+  hinglish: () => import("@/locales/hinglish.json"),
   hi: () => import("@/locales/hi.json"),
   bn: () => import("@/locales/bn.json"),
   mr: () => import("@/locales/mr.json"),
