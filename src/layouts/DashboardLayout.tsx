@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { AppSidebar } from "./AppSidebar";
 import { MobileBottomNav } from "./MobileBottomNav";
-import { ChevronLeft, Bell, Menu } from "lucide-react";
+import { ChevronLeft, Bell, Menu, Wallet } from "lucide-react";
+import { useWallet } from "@/hooks/useWallet";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { getCurrentUser } from "@/lib/api/auth";
@@ -30,6 +31,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   const [userInitials, setUserInitials] = useState("BS");
   const [unreadCount, setUnreadCount] = useState<number>(() => getUnreadCount());
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const { data: walletData } = useWallet(true);
 
   useEffect(() => {
     const handleUpdate = () => setUnreadCount(getUnreadCount());
@@ -95,6 +97,22 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => navigate("/billing")}
+              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border text-xs font-extrabold transition cursor-pointer ${
+                walletData?.wallet && !walletData.wallet.can_start_ai
+                  ? "bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100"
+                  : "bg-[#EBF7FF] border-[#BAE6FD] text-[#0369A1] hover:bg-[#dff2ff]"
+              }`}
+              title={t("billing.title", { defaultValue: "Wallet & Top-Up" })}
+            >
+              <Wallet className="w-3.5 h-3.5 shrink-0" />
+              <span>
+                {walletData?.wallet ? `₹${walletData.wallet.balance_inr.toFixed(0)}` : "Wallet"}
+              </span>
+            </button>
+
             <LanguageSwitcher compact syncBackend />
 
             <button

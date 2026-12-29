@@ -279,6 +279,20 @@ export const VoiceSessionView: React.FC = () => {
         </div>
 
         <div className="flex-1 flex flex-col items-center justify-center space-y-3 sm:space-y-5 z-10 py-2 sm:py-4 min-h-0">
+          {voice.error && /balance|top up|insufficient/i.test(voice.error) && (
+            <div className="w-full max-w-md bg-amber-50 border border-amber-200 rounded-2xl p-4 text-center space-y-2.5 shadow-sm">
+              <p className="text-xs sm:text-sm font-extrabold text-amber-900">
+                {t('billing.lowBalanceTitle', { defaultValue: 'Voice practice ke liye wallet balance kam hai' })}
+              </p>
+              <button
+                type="button"
+                onClick={() => navigate('/billing')}
+                className="px-5 py-2 rounded-full bg-[#38B6FF] hover:bg-[#1CA7FA] text-white text-xs font-extrabold cursor-pointer transition"
+              >
+                {t('billing.topupCta', { defaultValue: 'Wallet Top-Up Karein →' })}
+              </button>
+            </div>
+          )}
           <div className="relative flex items-center justify-center w-40 h-40 sm:w-52 sm:h-52 shrink-0">
             <div
               className={`absolute rounded-full transition-all duration-500 pointer-events-none ${

@@ -1,6 +1,7 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import enTranslation from "@/locales/en.json";
+import hinglishTranslation from "@/locales/hinglish.json";
 import { resolveUiLanguage, type UiLanguageCode, type UiLanguageMeta } from "./languages";
 import { fetchWithAuth } from "@/lib/api/interceptors";
 
@@ -38,7 +39,7 @@ function applyDocumentDirection(meta: UiLanguageMeta) {
 }
 
 function detectInitialLanguage(): UiLanguageMeta {
-  if (typeof window === "undefined") return resolveUiLanguage("en");
+  if (typeof window === "undefined") return resolveUiLanguage("hinglish");
   const saved = localStorage.getItem(UI_LANG_STORAGE_KEY);
   if (saved) return resolveUiLanguage(saved);
 
@@ -54,11 +55,11 @@ function detectInitialLanguage(): UiLanguageMeta {
     // Ignore invalid storage JSON
   }
 
-  return resolveUiLanguage("en");
+  return resolveUiLanguage("hinglish");
 }
 
 export async function ensureLocaleLoaded(code: UiLanguageCode) {
-  if (code === "en" || i18n.hasResourceBundle(code, "translation")) {
+  if (code === "en" || code === "hinglish" || i18n.hasResourceBundle(code, "translation")) {
     return;
   }
   const loader = localeLoaders[code];
@@ -106,15 +107,16 @@ applyDocumentDirection(initialMeta);
 i18n.use(initReactI18next).init({
   resources: {
     en: { translation: enTranslation },
+    hinglish: { translation: hinglishTranslation },
   },
-  lng: "en",
+  lng: initialMeta.code === "en" || initialMeta.code === "hinglish" ? initialMeta.code : "hinglish",
   fallbackLng: "en",
   interpolation: {
     escapeValue: false,
   },
 });
 
-if (initialMeta.code !== "en") {
+if (initialMeta.code !== "en" && initialMeta.code !== "hinglish") {
   ensureLocaleLoaded(initialMeta.code)
     .then(() => i18n.changeLanguage(initialMeta.code))
     .catch(() => {});

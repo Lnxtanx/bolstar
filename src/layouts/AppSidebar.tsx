@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Home, MessageCircle, BarChart3, User, LogOut, Mic, X } from "lucide-react";
+import { Home, MessageCircle, BarChart3, User, LogOut, Mic, X, Wallet } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { logoutUser, getCurrentUser } from "@/lib/api/auth";
 import { BolStarLogo } from "@/components/BolStarLogo";
@@ -20,6 +20,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ isOpen = false, onClose 
     { title: t("nav.speakAndPractise"), url: "/assessment", icon: Mic },
     { title: t("nav.workChats"), url: "/modules", icon: MessageCircle },
     { title: t("nav.myProgress"), url: "/fluency-dashboard", icon: BarChart3 },
+    { title: t("nav.billing", { defaultValue: "Wallet & Top-Up" }), url: "/billing", icon: Wallet },
     { title: t("nav.profile"), url: "/profile", icon: User },
   ];
 
