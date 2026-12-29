@@ -6,7 +6,7 @@ export interface LanguageOption {
 
 export const INDIAN_LANGUAGE_OPTIONS: LanguageOption[] = [
   { label: "English", value: "English", group: "indian" },
-  { label: "Hinglish (Hindi in English)", value: "Hinglish", group: "indian" },
+  { label: "Hinglish", value: "Hinglish", group: "indian" },
   { label: "Hindi (हिन्दी)", value: "Hindi", group: "indian" },
   { label: "Bengali (বাংলা)", value: "Bengali", group: "indian" },
   { label: "Marathi (मराठी)", value: "Marathi", group: "indian" },

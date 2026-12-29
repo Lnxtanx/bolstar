@@ -7,11 +7,13 @@ import { changeUiLanguage } from "@/i18n";
 interface LanguageSwitcherProps {
   compact?: boolean;
   syncBackend?: boolean;
+  align?: "left" | "right";
 }
 
 export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
   compact = false,
   syncBackend = true,
+  align = "right",
 }) => {
   const { i18n, t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -70,7 +72,7 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
       {open && (
         <div
           dir="ltr"
-          className="absolute right-0 mt-2 w-72 sm:w-80 bg-white rounded-2xl border border-slate-200 shadow-2xl shadow-slate-900/15 z-50 overflow-hidden"
+          className={`absolute ${align === "left" ? "left-0" : "right-0"} mt-2 w-72 sm:w-80 bg-white rounded-2xl border border-slate-200 shadow-2xl shadow-slate-900/15 z-50 overflow-hidden`}
         >
           <div className="p-3 border-b border-slate-100 bg-[#FFFEFA] space-y-2">
             <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
@@ -106,7 +108,7 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <span className="text-xs sm:text-sm truncate">{lang.nativeLabel}</span>
-                    {lang.code !== "en" && (
+                    {lang.code !== "en" && lang.nativeLabel.toLowerCase() !== lang.englishName.toLowerCase() && (
                       <span className="text-[11px] text-slate-500 font-medium truncate">
                         ({lang.englishName})
                       </span>

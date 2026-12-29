@@ -32,7 +32,7 @@ export interface UiLanguageMeta {
 
 export const UI_LANGUAGES: UiLanguageMeta[] = [
   { code: "en", backendValue: "English", englishName: "English", nativeLabel: "English", dir: "ltr" },
-  { code: "hinglish", backendValue: "Hinglish", englishName: "Hinglish", nativeLabel: "Hinglish (Hindi + Eng)", dir: "ltr" },
+  { code: "hinglish", backendValue: "Hinglish", englishName: "Hinglish", nativeLabel: "Hinglish", dir: "ltr" },
   { code: "hi", backendValue: "Hindi", englishName: "Hindi", nativeLabel: "हिन्दी", dir: "ltr" },
   { code: "bn", backendValue: "Bengali", englishName: "Bengali", nativeLabel: "বাংলা", dir: "ltr" },
   { code: "mr", backendValue: "Marathi", englishName: "Marathi", nativeLabel: "मराठी", dir: "ltr" },

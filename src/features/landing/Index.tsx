@@ -145,18 +145,24 @@ export const Index: React.FC = () => {
               <p className="text-sm sm:text-lg text-slate-600 font-medium max-w-xl leading-relaxed">
                 {t("landing.subtitle")}
               </p>
+              <div className="pt-1 flex flex-wrap items-center gap-3">
+                <span className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-600">
+                  {t("common.chooseLanguage")}:
+                </span>
+                <LanguageSwitcher syncBackend={false} align="left" />
+              </div>
             </div>
 
             {/* Job Role Chips */}
-            <div className="space-y-2.5">
-              <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                <Target className="w-3.5 h-3.5 text-[#38B6FF]" /> {t("landing.rolesHeading")}
+            <div className="space-y-3">
+              <p className="text-sm sm:text-base font-black uppercase tracking-wider text-slate-700 flex items-center gap-2">
+                <Target className="w-4 h-4 text-[#38B6FF]" /> {t("landing.rolesHeading")}
               </p>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2.5">
                 {jobChipKeys.map((roleKey) => (
                   <span
                     key={roleKey}
-                    className="inline-flex items-center px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-800 text-xs font-bold shadow-xs"
+                    className="inline-flex items-center px-4 py-2 rounded-full bg-white border border-slate-200 text-slate-800 text-sm sm:text-[15px] font-bold shadow-xs"
                   >
                     {t(`landing.roleChips.${roleKey}`)}
                   </span>
