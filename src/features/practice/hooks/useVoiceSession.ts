@@ -243,6 +243,7 @@ export function useVoiceSession(
 
   const wsRef = useRef<WebSocket | null>(null)
   const audioContextRef = useRef<AudioContext | null>(null)
+  const playbackContextRef = useRef<AudioContext | null>(null)
   const audioStreamerRef = useRef<AudioStreamer | null>(null)
   const micStreamRef = useRef<MediaStream | null>(null)
   const micAnalyserRef = useRef<AnalyserNode | null>(null)
@@ -315,6 +316,13 @@ export function useVoiceSession(
         audioContextRef.current.close()
       } catch {}
       audioContextRef.current = null
+    }
+
+    if (playbackContextRef.current) {
+      try {
+        playbackContextRef.current.close()
+      } catch {}
+      playbackContextRef.current = null
     }
 
     if (wsRef.current) {
@@ -442,7 +450,8 @@ export function useVoiceSession(
     }))
 
     try {
-      // 1. Initialise AudioContext
+      // 1. Initialise separate AudioContexts: 16kHz mic capture + 24kHz speaker playback
+      // so Gemini Live's 24kHz voice output is never downsampled to 16kHz.
       const AudioCtx = window.AudioContext || (window as any).webkitAudioContext
       const audioCtx = new AudioCtx({ sampleRate: 16000 })
       if (audioCtx.state === 'suspended') {
@@ -450,8 +459,19 @@ export function useVoiceSession(
       }
       audioContextRef.current = audioCtx
 
-      // 2. Initialise AudioStreamer
-      const streamer = new AudioStreamer(audioCtx)
+      let playbackCtx: AudioContext
+      try {
+        playbackCtx = new AudioCtx({ sampleRate: 24000 })
+      } catch {
+        playbackCtx = new AudioCtx()
+      }
+      if (playbackCtx.state === 'suspended') {
+        await playbackCtx.resume()
+      }
+      playbackContextRef.current = playbackCtx
+
+      // 2. Initialise AudioStreamer on the 24kHz playback context
+      const streamer = new AudioStreamer(playbackCtx)
       streamer.onPlayChange = (isPlaying) => {
         setState((prev) => (prev.isAiSpeaking === isPlaying ? prev : { ...prev, isAiSpeaking: isPlaying }))
       }
