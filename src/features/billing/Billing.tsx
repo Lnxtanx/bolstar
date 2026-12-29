@@ -163,16 +163,24 @@ export const Billing: React.FC = () => {
 
         {/* Low / Negative Balance Alert */}
         {data?.wallet && !data.wallet.can_start_ai && (
-          <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3 text-amber-900">
-            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+          <div className={`${balance < 0 ? "bg-rose-50 border-rose-200 text-rose-900" : "bg-amber-50 border-amber-200 text-amber-900"} border rounded-2xl p-4 flex items-start gap-3`}>
+            <AlertTriangle className={`w-5 h-5 shrink-0 mt-0.5 ${balance < 0 ? "text-rose-600" : "text-amber-600"}`} />
             <div className="text-xs sm:text-sm font-medium">
               <p className="font-extrabold">
-                {t("billing.lowBalanceTitle", { defaultValue: "Voice practice shuru karne ke liye balance kam hai" })}
+                {balance < 0
+                  ? t("billing.negativeBalanceTitle", {
+                      defaultValue: `Pichhle session ka ${formatInr(Math.abs(balance))} balance baaki hai`,
+                    })
+                  : t("billing.lowBalanceTitle", { defaultValue: "Voice practice shuru karne ke liye balance kam hai" })}
               </p>
-              <p className="text-amber-800 mt-0.5">
-                {t("billing.lowBalanceDesc", {
-                  defaultValue: "Neeche se koi bhi chhota pack chunein aur turant bolna shuru karein.",
-                })}
+              <p className={`${balance < 0 ? "text-rose-800" : "text-amber-800"} mt-0.5`}>
+                {balance < 0
+                  ? t("billing.negativeBalanceDesc", {
+                      defaultValue: `Naye top-up se pehle ${formatInr(Math.abs(balance))} adjust hoga. Practice shuru karne ke liye kam se kam ₹${Math.ceil(Math.abs(balance) + (data.pricing_config?.min_balance_to_start_inr || 5))} ka recharge karein.`,
+                    })
+                  : t("billing.lowBalanceDesc", {
+                      defaultValue: "Neeche se koi bhi chhota pack chunein aur turant bolna shuru karein.",
+                    })}
               </p>
             </div>
           </div>

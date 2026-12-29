@@ -279,10 +279,21 @@ export const VoiceSessionView: React.FC = () => {
         </div>
 
         <div className="flex-1 flex flex-col items-center justify-center space-y-3 sm:space-y-5 z-10 py-2 sm:py-4 min-h-0">
-          {voice.error && /balance|top up|insufficient/i.test(voice.error) && (
+          {voice.lowBalanceWarning && !voice.quotaExhausted && (
+            <div className="w-full max-w-md bg-amber-50 border border-amber-200 rounded-2xl px-4 py-2.5 text-center shadow-xs">
+              <p className="text-xs font-extrabold text-amber-900">
+                {t('billing.midSessionLow', {
+                  defaultValue: `Wallet balance kam hai (~₹${voice.lowBalanceWarning.remainingInr.toFixed(2)} baaki). Practice jald pause ho sakta hai.`,
+                })}
+              </p>
+            </div>
+          )}
+          {(voice.quotaExhausted || (voice.error && /balance|top up|insufficient/i.test(voice.error))) && (
             <div className="w-full max-w-md bg-amber-50 border border-amber-200 rounded-2xl p-4 text-center space-y-2.5 shadow-sm">
               <p className="text-xs sm:text-sm font-extrabold text-amber-900">
-                {t('billing.lowBalanceTitle', { defaultValue: 'Voice practice ke liye wallet balance kam hai' })}
+                {voice.quotaExhausted
+                  ? t('billing.quotaExhaustedTitle', { defaultValue: 'Wallet balance khatam ho gaya — practice pause kiya gaya hai' })
+                  : t('billing.lowBalanceTitle', { defaultValue: 'Voice practice ke liye wallet balance kam hai' })}
               </p>
               <button
                 type="button"
