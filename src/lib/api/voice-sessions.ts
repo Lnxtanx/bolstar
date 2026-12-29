@@ -19,6 +19,7 @@ export interface VoiceSession {
   summary_text: string | null
   learner_did_well: string | null
   one_thing_to_fix: string | null
+  attempt_log?: LiveAttemptEntry[] | null
   started_at: string | null
   completed_at: string | null
   created_at: string
@@ -49,6 +50,18 @@ export interface PostSessionMetrics {
   goalCompleted: boolean
 }
 
+export interface LiveAttemptEntry {
+  item?: string
+  kind?: string
+  step?: string
+  learner_said?: string
+  result?: 'clear' | 'understandable' | 'needs_practice' | string
+  issue?: string
+  sound_note?: string
+  tries?: number
+  recorded_at?: string
+}
+
 export interface CourseEvaluation {
   course: 'gig' | 'graduate'
   role?: string
@@ -64,6 +77,8 @@ export interface CourseEvaluation {
   soundsToPractise?: string[]
   sentenceForToday?: string
   totalMasteredCount?: number
+  liveAttemptsCount?: number
+  attemptLog?: LiveAttemptEntry[]
   speechMetrics?: {
     words: number
     wordsPerMinute: number | null
@@ -485,6 +500,29 @@ export interface EnglishCatalogResponse {
       newSentences: string[]
       review: string[]
     }
+    completedMoments?: Record<
+      string,
+      Record<
+        string,
+        {
+          count: number
+          lastSessionId: number
+          lastCompletedAt: string
+          durationSeconds: number
+          hasAudio: boolean
+        }
+      >
+    >
+    recentSessions?: Array<{
+      id: number
+      trackKey: string
+      chapterKey: string
+      durationSeconds: number
+      wordsSpoken: number
+      hasAudio: boolean
+      summaryText: string
+      completedAt: string
+    }>
   }
   graduate: {
     stats: {

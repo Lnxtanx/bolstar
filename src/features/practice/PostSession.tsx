@@ -46,6 +46,7 @@ export const PostSession: React.FC = () => {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [promoting, setPromoting] = useState(false)
+  const [pollingAudio, setPollingAudio] = useState(false)
 
   // Collapsible tiers
   const [openSoundsOff, setOpenSoundsOff] = useState(false)
@@ -65,17 +66,37 @@ export const PostSession: React.FC = () => {
   useEffect(() => {
     if (!sessionId) return
 
+    let cancelled = false
+    let pollTimer: ReturnType<typeof setTimeout> | null = null
     const sid = parseInt(sessionId, 10)
-    getVoiceSessionResult(sid)
-      .then((res) => {
+
+    const loadResult = async (attempt: number) => {
+      try {
+        const res = await getVoiceSessionResult(sid)
+        if (cancelled) return
         setData(res)
         setLoading(false)
-      })
-      .catch((err) => {
+
+        if (!res.session?.audio_url && attempt < 5) {
+          setPollingAudio(true)
+          pollTimer = setTimeout(() => loadResult(attempt + 1), 2000)
+        } else {
+          setPollingAudio(false)
+        }
+      } catch (err: any) {
+        if (cancelled) return
         console.error('[PostSession] Error fetching result:', err)
         setError(err.message || 'Failed to load session report')
         setLoading(false)
-      })
+        setPollingAudio(false)
+      }
+    }
+
+    loadResult(0)
+    return () => {
+      cancelled = true
+      if (pollTimer) clearTimeout(pollTimer)
+    }
   }, [sessionId])
 
   if (loading) {
@@ -183,14 +204,14 @@ export const PostSession: React.FC = () => {
             )}
           </div>
 
-          {session?.audio_url && (
-            <div className="pt-3 border-t border-slate-100 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-extrabold text-[#0B0F19] flex items-center gap-2">
-                  <Volume2 className="w-4 h-4 text-[#38B6FF]" /> {t('postSession.recordingTitle')}
-                </span>
-                <span className="text-[11px] text-slate-500">{t('postSession.audioReplay')}</span>
-              </div>
+          <div className="pt-3 border-t border-slate-100 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-extrabold text-[#0B0F19] flex items-center gap-2">
+                <Volume2 className="w-4 h-4 text-[#38B6FF]" /> {t('postSession.recordingTitle')}
+              </span>
+              <span className="text-[11px] text-slate-500">{t('postSession.audioReplay')}</span>
+            </div>
+            {session?.audio_url ? (
               <audio
                 controls
                 src={session.audio_url}
@@ -198,8 +219,15 @@ export const PostSession: React.FC = () => {
               >
                 {t('postSession.unsupportedAudio')}
               </audio>
-            </div>
-          )}
+            ) : pollingAudio ? (
+              <div className="flex items-center gap-2 rounded-xl bg-[#EBF7FF] border border-[#BAE6FD] px-3.5 py-2.5 text-xs font-semibold text-[#0369A1]">
+                <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                <span>Preparing your voice recording...</span>
+              </div>
+            ) : (
+              <p className="text-xs text-slate-500 italic">Voice recording unavailable for this session.</p>
+            )}
+          </div>
         </div>
 
         {evalData?.course === 'gig' && (
@@ -259,6 +287,103 @@ export const PostSession: React.FC = () => {
                 </div>
               </div>
             </div>
+
+            {(() => {
+              const attempts = evalData.attemptLog || session?.attempt_log || []
+              if (!attempts.length && !(evalData.soundsToPractise || []).length) return null
+              const clearCount = attempts.filter((a) => a.result === 'clear').length
+              const okCount = attempts.filter((a) => a.result === 'understandable').length
+              const retryCount = attempts.filter((a) => a.result === 'needs_practice').length
+              return (
+                <div className="pt-3 border-t border-slate-100 space-y-4">
+                  {attempts.length > 0 && (
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
+                          Live Speaking Attempts ({attempts.length})
+                        </span>
+                        <div className="flex items-center gap-2 text-[11px] font-bold">
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            Clear: {clearCount}
+                          </span>
+                          {okCount > 0 && (
+                            <span className="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
+                              OK: {okCount}
+                            </span>
+                          )}
+                          {retryCount > 0 && (
+                            <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                              Retry: {retryCount}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        {attempts.map((a, idx) => (
+                          <div
+                            key={`${a.item}-${idx}`}
+                            className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[#FFFEFA] border border-slate-200 text-xs"
+                          >
+                            <div className="min-w-0">
+                              <span lang="en" dir="ltr" className="font-extrabold text-[#0B0F19]">
+                                "{a.item}"
+                              </span>
+                              {a.learner_said && a.learner_said !== a.item && (
+                                <span lang="en" dir="ltr" className="text-slate-500 ml-2">
+                                  Heard: "{a.learner_said}"
+                                </span>
+                              )}
+                              {a.sound_note && (
+                                <span className="block text-[11px] text-amber-700 mt-0.5">{a.sound_note}</span>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <span className="text-[10px] font-bold uppercase text-slate-400">{a.step || 'work'}</span>
+                              <span className="text-[10px] font-bold text-slate-500">{a.tries || 1}x</span>
+                              <span
+                                className={`text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full border ${
+                                  a.result === 'clear'
+                                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                    : a.result === 'understandable'
+                                    ? 'bg-sky-50 text-sky-700 border-sky-200'
+                                    : 'bg-amber-50 text-amber-800 border-amber-200'
+                                }`}
+                              >
+                                {a.result === 'clear'
+                                  ? 'Clear'
+                                  : a.result === 'understandable'
+                                  ? 'OK'
+                                  : 'Needs Practice'}
+                              </span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {(evalData.soundsToPractise || []).length > 0 && (
+                    <div className="space-y-2">
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 block">
+                        Sounds to Practise
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {(evalData.soundsToPractise || []).map((s) => (
+                          <span
+                            key={s}
+                            lang="en"
+                            dir="ltr"
+                            className="text-xs font-bold px-2.5 py-1 rounded-lg bg-[#EBF7FF] text-[#0369A1] border border-[#BAE6FD]"
+                          >
+                            {s}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )
+            })()}
           </div>
         )}
 

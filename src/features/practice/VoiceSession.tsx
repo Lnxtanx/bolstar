@@ -114,10 +114,12 @@ export const VoiceSessionView: React.FC = () => {
 
   const [session, setSession] = useState<VoiceSession | null>(null)
   const [isInitializing, setIsInitializing] = useState(true)
+  const [isEnding, setIsEnding] = useState(false)
   const [showSubtitles, setShowSubtitles] = useState(true)
   const [resumeInfo, setResumeInfo] = useState<SavedResumeProfile | null>(null)
 
   const hasNavigatedRef = useRef(false)
+  const endFallbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const voice = useVoiceSession(
     session?.id ?? null,
@@ -187,6 +189,10 @@ export const VoiceSessionView: React.FC = () => {
   useEffect(() => {
     if (voice.sessionCompleted && session?.id && !hasNavigatedRef.current) {
       hasNavigatedRef.current = true
+      if (endFallbackTimerRef.current) {
+        clearTimeout(endFallbackTimerRef.current)
+        endFallbackTimerRef.current = null
+      }
       console.log('🎯 Tutor concluded the session. Waiting for audio playback to finish...')
 
       const drainAndNavigate = async () => {
@@ -208,16 +214,24 @@ export const VoiceSessionView: React.FC = () => {
     }
   }, [voice.sessionCompleted, session?.id, trackKey, chapterKey, navigate])
 
-  // Manual end call
+  useEffect(() => {
+    return () => {
+      if (endFallbackTimerRef.current) clearTimeout(endFallbackTimerRef.current)
+    }
+  }, [])
+
+  // Manual end call: wait cleanly for end_session + S3 upload (up to 6s) before disconnecting
   const handleEndCall = useCallback(() => {
-    if (!session || hasNavigatedRef.current) return
-    hasNavigatedRef.current = true
+    if (!session || hasNavigatedRef.current || isEnding) return
+    setIsEnding(true)
     voice.endSession()
-    setTimeout(() => {
+    endFallbackTimerRef.current = setTimeout(() => {
+      if (hasNavigatedRef.current) return
+      hasNavigatedRef.current = true
       voice.disconnect()
       navigate(`/assessment/${trackKey}/${chapterKey}/result/${session.id}`, { replace: true })
-    }, 1000)
-  }, [session, voice, trackKey, chapterKey, navigate])
+    }, 6000)
+  }, [session, voice, trackKey, chapterKey, navigate, isEnding])
 
   return (
     <DashboardLayout
@@ -315,7 +329,7 @@ export const VoiceSessionView: React.FC = () => {
               <span className="text-[#0B0F19]">
                 {isInitializing || voice.connectionStatus === 'connecting'
                   ? t('voiceSession.connecting')
-                  : voice.sessionCompleted || voice.isDrainingAudio
+                  : isEnding || voice.sessionCompleted || voice.isDrainingAudio
                   ? t('voiceSession.wrappingUp')
                   : voice.isAiSpeaking
                   ? t('voiceSession.aiSpeaking')
@@ -354,11 +368,12 @@ export const VoiceSessionView: React.FC = () => {
         <div className="max-w-md mx-auto w-full flex items-center justify-center gap-4 z-30 shrink-0 sticky bottom-0 pt-2 pb-3 bg-gradient-to-t from-[#FFFEFA] via-[#FFFEFA]/95 to-transparent">
           <button
             type="button"
+            disabled={isEnding}
             onClick={handleEndCall}
-            className="px-8 h-12 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-extrabold text-xs rounded-full flex items-center justify-center gap-2 shadow-lg shadow-rose-600/20 transition-all cursor-pointer select-none"
+            className="px-8 h-12 bg-rose-600 hover:bg-rose-700 disabled:opacity-70 active:scale-95 text-white font-extrabold text-xs rounded-full flex items-center justify-center gap-2 shadow-lg shadow-rose-600/20 transition-all cursor-pointer select-none"
           >
-            <PhoneOff className="w-4 h-4" />
-            <span>{t('voiceSession.finishPractice')}</span>
+            {isEnding ? <Loader2 className="w-4 h-4 animate-spin" /> : <PhoneOff className="w-4 h-4" />}
+            <span>{isEnding ? t('voiceSession.wrappingUp') : t('voiceSession.finishPractice')}</span>
           </button>
         </div>
       </div>

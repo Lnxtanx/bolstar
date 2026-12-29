@@ -131,31 +131,109 @@ export const TrackChapters: React.FC = () => {
             <div className="text-xs font-extrabold uppercase tracking-wider text-slate-500 px-1">
               {t('trackChapters.chooseMoment')}
             </div>
-            {moments.map((m, idx) => (
-              <div
-                key={m.key}
-                onClick={() => navigate(`/assessment/gig_role_${role.key}/${m.key}`)}
-                className="group bg-white border border-slate-200 hover:border-[#38B6FF] rounded-2xl p-5 shadow-xs transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-              >
-                <div className="flex items-start gap-4">
-                  <div className="w-9 h-9 rounded-xl bg-[#EBF7FF] border border-[#BAE6FD] text-[#0284C7] font-black text-xs flex items-center justify-center shrink-0">
-                    {idx === 0 ? '★' : idx}
+            {moments.map((m, idx) => {
+              const roleCompletedMap = catalog.gig.completedMoments?.[trackKey] || {}
+              const completion = roleCompletedMap[m.key]
+              return (
+                <div
+                  key={m.key}
+                  onClick={() => navigate(`/assessment/gig_role_${role.key}/${m.key}`)}
+                  className={`group bg-white border rounded-2xl p-5 shadow-xs transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+                    completion ? 'border-emerald-200 hover:border-[#38B6FF]' : 'border-slate-200 hover:border-[#38B6FF]'
+                  }`}
+                >
+                  <div className="flex items-start gap-4">
+                    <div
+                      className={`w-9 h-9 rounded-xl font-black text-xs flex items-center justify-center shrink-0 border ${
+                        completion
+                          ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                          : 'bg-[#EBF7FF] border-[#BAE6FD] text-[#0284C7]'
+                      }`}
+                    >
+                      {completion ? '✓' : idx === 0 ? '★' : idx}
+                    </div>
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-base font-extrabold text-[#0B0F19] group-hover:text-[#0284C7] transition-colors">
+                          {m.title}
+                        </h3>
+                        {completion && (
+                          <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            Completed{completion.count > 1 ? ` · ${completion.count}x` : ''}
+                          </span>
+                        )}
+                      </div>
+                      <p lang="en" dir="ltr" className="text-xs text-slate-500 mt-1">
+                        {m.preview?.slice(0, 2).map((p) => `"${p}"`).join(' · ')}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="text-base font-extrabold text-[#0B0F19] group-hover:text-[#0284C7] transition-colors">
-                      {m.title}
-                    </h3>
-                    <p lang="en" dir="ltr" className="text-xs text-slate-500 mt-1">
-                      {m.preview?.slice(0, 2).map((p) => `"${p}"`).join(' · ')}
-                    </p>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {completion?.lastSessionId && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          navigate(`/assessment/gig_role_${role.key}/${m.key}/result/${completion.lastSessionId}`)
+                        }}
+                        className="px-4 h-9 rounded-full bg-[#EBF7FF] hover:bg-[#dff2ff] border border-[#BAE6FD] text-[#0369A1] font-bold text-xs flex items-center justify-center shrink-0 transition cursor-pointer"
+                      >
+                        Last Report
+                      </button>
+                    )}
+                    <button className="px-5 h-9 rounded-full bg-[#0B0F19] group-hover:bg-[#38B6FF] text-white font-bold text-xs flex items-center justify-center gap-1.5 shrink-0 transition cursor-pointer">
+                      <Play className="w-3.5 h-3.5 fill-current" /> {completion ? 'Practice Again' : t('trackChapters.practiceBtn')}
+                    </button>
                   </div>
                 </div>
-                <button className="px-5 h-9 rounded-full bg-[#0B0F19] group-hover:bg-[#38B6FF] text-white font-bold text-xs flex items-center justify-center gap-1.5 shrink-0 transition cursor-pointer">
-                  <Play className="w-3.5 h-3.5 fill-current" /> {t('trackChapters.practiceBtn')}
-                </button>
-              </div>
-            ))}
+              )
+            })}
           </div>
+
+          {(catalog.gig.recentSessions || []).filter((s) => s.trackKey === trackKey).length > 0 && (
+            <div className="space-y-3 pt-2">
+              <div className="text-xs font-extrabold uppercase tracking-wider text-slate-500 px-1">
+                Recent Completed Sessions & Recordings
+              </div>
+              <div className="space-y-2.5">
+                {(catalog.gig.recentSessions || [])
+                  .filter((s) => s.trackKey === trackKey)
+                  .slice(0, 5)
+                  .map((s) => (
+                    <div
+                      key={s.id}
+                      onClick={() => navigate(`/assessment/${s.trackKey}/${s.chapterKey}/result/${s.id}`)}
+                      className="bg-white border border-slate-200 hover:border-[#38B6FF] rounded-2xl p-4 shadow-xs transition cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    >
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-xs font-extrabold text-[#0B0F19]">
+                            Session #{s.id}
+                          </span>
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            Completed · {Math.max(1, Math.round((s.durationSeconds || 0) / 60))}m
+                          </span>
+                          {s.hasAudio && (
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EBF7FF] text-[#0369A1] border border-[#BAE6FD]">
+                              🎙 Audio
+                            </span>
+                          )}
+                        </div>
+                        {s.summaryText && (
+                          <p className="text-xs text-slate-600 line-clamp-1">{s.summaryText}</p>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        className="px-4 h-8 rounded-full bg-[#EBF7FF] hover:bg-[#38B6FF] text-[#0369A1] hover:text-white border border-[#BAE6FD] font-bold text-xs shrink-0 transition cursor-pointer"
+                      >
+                        View Report →
+                      </button>
+                    </div>
+                  ))}
+              </div>
+            </div>
+          )}
         </div>
       </DashboardLayout>
     )
